@@ -2,6 +2,7 @@ package value;
 
 import exception.EvaluationException;
 
+// TODO should be DoubleValue
 public final class FloatValue extends Value<Double> {
 
     public FloatValue(Double value) {

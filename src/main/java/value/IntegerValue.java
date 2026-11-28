@@ -2,6 +2,7 @@ package value;
 
 import exception.EvaluationException;
 
+// TODO should be LongValue
 public final class IntegerValue extends Value<Integer> {
 
     public IntegerValue(Integer value) {

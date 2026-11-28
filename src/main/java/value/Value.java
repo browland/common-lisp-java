@@ -84,6 +84,15 @@ public sealed class Value<T> permits CharInputStreamValue, CharValue, ClosureVal
         }
     }
 
+    public FloatValue expectFloat(String operator) {
+        if(this instanceof FloatValue floatValue) {
+            return floatValue;
+        }
+        else {
+            throw new EvaluationException("%s expects float operand but received %s".formatted(operator, this));
+        }
+    }
+
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;

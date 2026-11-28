@@ -12,6 +12,7 @@ public class FunctionDefinitions {
         env.setFunction(Symbols.internSymbol("add"), new FunctionValue(new Add()));
         env.setFunction(Symbols.internSymbol("subtract"), new FunctionValue(new Subtract()));
         env.setFunction(Symbols.internSymbol("-"), new FunctionValue(new Subtract()));
+        env.setFunction(Symbols.internSymbol("/"), new FunctionValue(new Divide()));
         env.setFunction(Symbols.internSymbol("and"), new FunctionValue(new And()));
         env.setFunction(Symbols.internSymbol("eq"), new FunctionValue(new Eq()));
         env.setFunction(Symbols.internSymbol("*"), new FunctionValue(new Multiply()));

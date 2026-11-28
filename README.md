@@ -160,3 +160,4 @@ Current Issues:
 9. Fix dolist to work like CL e.g. (dolist (x *lines* *reversedLines*) (setq *reversedLines* (cons x *reversedLines*)))
 10. How do we handle floating point values as tagged vals (how can we re-purpose 3 bits of the IEEE-754 layout?)
 11. Implement floor and divide
+12. C functions should have a prefix to avoid conflicts (e.g. floor).

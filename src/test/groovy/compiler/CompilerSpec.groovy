@@ -96,6 +96,32 @@ class CompilerSpec extends Specification {
         "1.1"                                                || "1.100000"
     }
 
+    def "division tests"() {
+        when:
+        compile(program)
+
+        then:
+        run() ==  expectedResult
+
+        where:
+        program                                              || expectedResult
+        "(/ 10 5)"                                           || "2.000000"
+        "(/ 5 2)"                                            || "2.500000"
+    }
+
+    def "floor tests"() {
+        when:
+        compile(program)
+
+        then:
+        run() ==  expectedResult
+
+        where:
+        program                                              || expectedResult
+        "(floor 1.1)"                                        || "1"
+        "(floor 1)"                                          || "1"
+    }
+
     def "string tests"() {
         when:
         compile(program)

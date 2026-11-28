@@ -79,6 +79,8 @@ public class CompilerBackend {
         // operator name.
         functionsMap.put("+", new Function("+", false));
         functionsMap.put("-", new Function("-", false));
+        functionsMap.put("/", new Function("/", false));
+        functionsMap.put("floor", new Function("floor", false));
         functionsMap.put("mod", new Function("mod", false));
         functionsMap.put("cons", new Function("cons", false));
         functionsMap.put("list", new Function("list", true));

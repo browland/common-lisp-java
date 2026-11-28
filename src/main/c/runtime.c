@@ -39,6 +39,8 @@ struct Object {
 // in the symbol table provided at runtime.
 uintptr_t add(uintptr_t val1, uintptr_t val2);
 uintptr_t minus(uintptr_t val1, uintptr_t val2);
+uintptr_t divide(uintptr_t val1, uintptr_t val2);
+uintptr_t cl_floor(uintptr_t val);
 uintptr_t mod(uintptr_t numberTaggedPtr, uintptr_t modulusTaggedPtr);
 uintptr_t cons(uintptr_t car, uintptr_t cdr);
 uintptr_t list(uintptr_t *args, long numArgs);
@@ -67,6 +69,16 @@ struct Function add_fxn = {
 struct Function minus_fxn = {
     "-",
     (uintptr_t)&minus
+};
+
+struct Function divide_fxn = {
+    "/",
+    (uintptr_t)&divide
+};
+
+struct Function floor_fxn = {
+    "floor",
+    (uintptr_t)&cl_floor
 };
 
 struct Function mod_fxn = {
@@ -167,6 +179,8 @@ struct SymbolEntry nil_sym = {"nil", (uintptr_t)&nil_sym, (uintptr_t)NULL};
 // We need to tag them using + rather than | so we achieve compile-time constants
 struct SymbolEntry CL_2B_sym = {"+", (uintptr_t)NULL, (uintptr_t)&add_fxn + TYPE_TAG_FUNCTION};
 struct SymbolEntry CL_2D_sym = {"-", (uintptr_t)NULL, (uintptr_t)&minus_fxn + TYPE_TAG_FUNCTION};
+struct SymbolEntry CL_2F_sym = {"/", (uintptr_t)NULL, (uintptr_t)&divide_fxn + TYPE_TAG_FUNCTION};
+struct SymbolEntry floor_sym = {"floor", (uintptr_t)NULL, (uintptr_t)&floor_fxn + TYPE_TAG_FUNCTION};
 struct SymbolEntry mod_sym = {"mod", (uintptr_t)NULL, (uintptr_t)&mod_fxn + TYPE_TAG_FUNCTION};
 struct SymbolEntry cons_sym = {"cons", (uintptr_t)NULL, (uintptr_t)&cons_fxn + TYPE_TAG_FUNCTION};
 struct SymbolEntry list_sym = {"list", (uintptr_t)NULL, (uintptr_t)&list_fxn + TYPE_TAG_FUNCTION};
@@ -434,13 +448,27 @@ void typecheck_obj(uintptr_t val) {
     }
 }
 
-
 long tagged_ptr_to_long(uintptr_t val) {
     typecheck_obj(val);
     void *objPtr = (void*)untag_ptr(val);
     struct Object *obj = (struct Object*)objPtr;
     long *longPtr = (long*)obj->rawPtr;
     return *longPtr;
+}
+
+double tagged_ptr_to_double(uintptr_t val) {
+    typecheck_obj(val);
+    void *objPtr = (void*)untag_ptr(val);
+    struct Object *obj = (struct Object*)objPtr;
+    double *doublePtr = (double*)obj->rawPtr;
+    return *doublePtr;
+}
+
+double determineObjectType(uintptr_t val) {
+    typecheck_obj(val);
+    void *objPtr = (void*)untag_ptr(val);
+    struct Object *obj = (struct Object*)objPtr;
+    return obj->type;
 }
 
 long long_to_tagged_ptr(long val) {
@@ -463,6 +491,26 @@ long long_to_tagged_ptr(long val) {
     return resValue;
 }
 
+long double_to_tagged_ptr(double val) {
+    // Again, minor annoyance but we need to allocate the result somewhere so the Object result can take a pointer
+    double *doublePtr = malloc(sizeof(double));
+    if (!doublePtr) {
+        printf("Could not allocate memory for boxed double");
+        exit(-1);
+    }
+
+    memcpy(doublePtr, &val, sizeof(double));
+
+    struct Object *objPtr = malloc(sizeof(struct Object));
+    objPtr->type = OBJ_TYPE_FLOAT;
+    objPtr->rawPtr = doublePtr;
+
+    uintptr_t resValue = (uintptr_t)objPtr;
+    resValue = resValue | TYPE_TAG_OBJ;
+
+    return resValue;
+}
+
 uintptr_t add(uintptr_t val1, uintptr_t val2) {
     long raw1 = tagged_ptr_to_long(val1);
     long raw2 = tagged_ptr_to_long(val2);
@@ -476,6 +524,29 @@ uintptr_t minus(uintptr_t val1, uintptr_t val2) {
     long raw2 = tagged_ptr_to_long(val2);
 
     long result = raw1 - raw2;
+    return long_to_tagged_ptr(result);
+}
+
+uintptr_t divide(uintptr_t val1, uintptr_t val2) {
+    long raw1 = tagged_ptr_to_long(val1);
+    long raw2 = tagged_ptr_to_long(val2);
+
+    double result = (double)raw1 / raw2;
+    return double_to_tagged_ptr(result);
+}
+
+uintptr_t cl_floor(uintptr_t val) {
+    // Should be lenient to float or integral operand
+    int objType = determineObjectType(val);
+    long result;
+    if (objType == OBJ_TYPE_FLOAT) {
+        double doubleVal = tagged_ptr_to_double(val);
+        result = (long)doubleVal;
+    }
+    else if (objType == OBJ_TYPE_LONG) {
+        long longVal = tagged_ptr_to_long(val);
+        result = longVal;
+    }
     return long_to_tagged_ptr(result);
 }
 

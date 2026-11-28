@@ -209,6 +209,11 @@ public class TreeWalker {
                     backend.storeResultToStack(slot);
                     slot++;
                 }
+                else if (typedAtom instanceof  FloatAtom floatAtom) {
+                    backend.handleFloatOperand(floatAtom);
+                    backend.storeResultToStack(slot);
+                    slot++;
+                }
                 else if (typedAtom instanceof SymbolAtom symbolAtom) {
                     if (slot == 0) {
                         // operator position; look up symbol from function namespace.  This will return a function ptr.
