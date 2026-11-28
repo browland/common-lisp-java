@@ -320,6 +320,8 @@ class CompilerSpec extends Specification {
         program                                              || expectedResult
         "(defvar *x* 1) (incf *x*) *x*"                      || "2"
         "(let ((x 1)) (incf x) x)"                           || "2"
+        "(defvar *x* 1) (incf *x* 2) *x*"                    || "3"
+        "(let ((x 1)) (incf x 2) x)"                         || "3"
     }
 
     def "mod tests"() {

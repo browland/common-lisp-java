@@ -4,6 +4,7 @@ import evaluator.Evaluator;
 import evaluator.env.Environment;
 import evaluator.env.Symbols;
 import syntaxtree.Atom;
+import syntaxtree.Node;
 import syntaxtree.RList;
 import value.IntegerValue;
 import value.Symbol;
@@ -22,10 +23,18 @@ public class Incf implements SpecialForm {
         String name = symbolAtom.value();
         Symbol symbol = Symbols.internSymbol(name);
 
+        int delta = 1;
+        if (entireList.size() == 3) {
+            Node deltaNode = entireList.get(2);
+            Value<?> deltaValue = evaluator.evaluate(deltaNode, environment);
+            IntegerValue deltaIntValue = deltaValue.expectInt("incf");
+            delta = deltaIntValue.getValue();
+        }
+
         // evaluate the value currently set to the symbol (should be int)
         Value<?> value = evaluator.evaluate(symbolAtom, environment);
         IntegerValue intValue = value.expectInt("incf");
-        int newVal = intValue.getValue() + 1;
+        int newVal = intValue.getValue() + delta;
         IntegerValue newIntValue = new IntegerValue(newVal);
 
         environment.setVariable(symbol, newIntValue);

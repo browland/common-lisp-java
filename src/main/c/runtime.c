@@ -835,18 +835,18 @@ uintptr_t eq(uintptr_t val1, uintptr_t val2) {
     }
 }
 
-void inc_global(uintptr_t symbolEntry) {
+void inc_global(uintptr_t symbolEntry, size_t delta) {
     typecheck_symbol(symbolEntry);
     struct SymbolEntry *symEntry = (struct SymbolEntry*)(symbolEntry & 0xFFFFFFFFFFFFFFF8);
     uintptr_t currentVal = symEntry->variableSlot;
-    long newLong = tagged_ptr_to_long(currentVal) + 1;
+    long newLong = tagged_ptr_to_long(currentVal) + delta;
     uintptr_t newVal = long_to_tagged_ptr(newLong);
 
     symEntry->variableSlot = newVal;
 }
 
-uintptr_t inc_long(uintptr_t currVal) {
-    long newVal = tagged_ptr_to_long(currVal) + 1;
+uintptr_t inc_long(uintptr_t currVal, size_t delta) {
+    long newVal = tagged_ptr_to_long(currVal) + delta;
     return long_to_tagged_ptr(newVal);
 }
 
