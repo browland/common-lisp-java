@@ -39,7 +39,7 @@ struct Object {
 // in the symbol table provided at runtime.
 uintptr_t add(uintptr_t val1, uintptr_t val2);
 uintptr_t minus(uintptr_t val1, uintptr_t val2);
-uintptr_t mod(uintptr_t numberTaggedFixnum, uintptr_t modulusTaggedFixnum);
+uintptr_t mod(uintptr_t numberTaggedPtr, uintptr_t modulusTaggedPtr);
 uintptr_t cons(uintptr_t car, uintptr_t cdr);
 uintptr_t list(uintptr_t *args, long numArgs);
 uintptr_t car(uintptr_t taggedCons);
@@ -208,9 +208,7 @@ int init() {
 RUNTIME_TYPE determineType(uintptr_t taggedVal) {
     long tag = taggedVal & TYPE_MASK;
 
-    if (tag == TYPE_TAG_FIXNUM) {
-        return TYPE_FIXNUM;
-    } else if (tag == TYPE_TAG_SYMBOL) {
+    if (tag == TYPE_TAG_SYMBOL) {
         return TYPE_SYMBOL;
     } else if (tag == TYPE_TAG_FUNCTION) {
         return TYPE_FUNCTION;
@@ -227,6 +225,10 @@ RUNTIME_TYPE determineType(uintptr_t taggedVal) {
     }
 }
 
+uintptr_t untag_ptr(uintptr_t taggedPtr) {
+     return taggedPtr & 0xFFFFFFFFFFFFFFF8;
+}
+
 // forward declaration needed for printValue()
 char *get_closure_debugString(uintptr_t taggedClosurePtr);
 
@@ -235,14 +237,7 @@ char *printValue(uintptr_t taggedValue, bool useQuotes) {
     long tag = taggedValue & tagMask;
     long value = 0L;
 
-    if (tag == TYPE_TAG_FIXNUM) {
-        // TODO Be careful with string termination at 255 chars
-        char *resultStr = (char*)malloc(255 * sizeof(char));
-        value = taggedValue >> 3;
-        sprintf(resultStr, "%ld", value);
-        return resultStr;
-    }
-    else if (tag == TYPE_TAG_CLOSURE ) {
+    if (tag == TYPE_TAG_CLOSURE ) {
         // TODO Be careful with string termination at 255 chars
         char *resultStr = (char*)malloc(255 * sizeof(char));
         char *debugString = get_closure_debugString(taggedValue);
@@ -293,6 +288,28 @@ char *printValue(uintptr_t taggedValue, bool useQuotes) {
         }
         return resultStr;
     }
+    else if (tag == TYPE_TAG_OBJ) {
+        // TODO Be careful with string termination at 255 chars
+        char *resultStr = (char*)malloc(255 * sizeof(char));
+        uintptr_t untaggedPtr = untag_ptr(taggedValue);
+        struct Object *objectPtr = (struct Object*)untaggedPtr;
+        if (objectPtr->type == OBJ_TYPE_STREAM) {
+            sprintf(resultStr, "#<STREAM %p>", objectPtr->rawPtr);
+        }
+        else if (objectPtr->type == OBJ_TYPE_FLOAT) {
+            double *doublePtr = (double*)objectPtr->rawPtr;
+            sprintf(resultStr, "%f", *(doublePtr));
+        }
+        else if (objectPtr->type == OBJ_TYPE_LONG) {
+            long *longPtr = (long*)objectPtr->rawPtr;
+            sprintf(resultStr, "%ld", *(longPtr));
+        }
+        else {
+            printf("printResult: unknown object type: %ld\n", objectPtr->type);
+            exit(-1);
+        }
+        return resultStr;
+    }
     else {
         printf("printValue: type error for: 0x%lx\n", taggedValue);
         exit(-1);
@@ -314,12 +331,7 @@ void printResult(uintptr_t result) {
     long tag = result & tagMask;
     long value = 0L;
 
-    if (tag == TYPE_TAG_FIXNUM) {
-        // Cast result to long before shifting so it's treated as a signed type, so we get correct negative values.
-        value = (long)result >> 3;
-        printf("%ld\n", value);
-    }
-    else if (tag == TYPE_TAG_SYMBOL) {
+    if (tag == TYPE_TAG_SYMBOL) {
         struct SymbolEntry *symEntry = (struct SymbolEntry*)(result & 0xFFFFFFFFFFFFFFF8);
         printf("%s\n", symEntry->symbol);
     }
@@ -360,6 +372,10 @@ void printResult(uintptr_t result) {
             double *doublePtr = (double*)objectPtr->rawPtr;
             printf("%f\n", *(doublePtr));
         }
+        else if (objectPtr->type == OBJ_TYPE_LONG) {
+            long *longPtr = (long*)objectPtr->rawPtr;
+            printf("%ld\n", *(longPtr));
+        }
         else {
             printf("printResult: unknown object type: %ld\n", objectPtr->type);
             exit(-1);
@@ -367,15 +383,6 @@ void printResult(uintptr_t result) {
     }
     else {
         printf("printResult: type error for: 0x%lx\n", result);
-        exit(-1);
-    }
-}
-
-void typecheck_fixnum(uintptr_t val) {
-    RUNTIME_TYPE type = determineType(val);
-
-    if (type != TYPE_FIXNUM) {
-        printf("Type error; expect fixnum for value 0x%lx\n", val);
         exit(-1);
     }
 }
@@ -427,34 +434,54 @@ void typecheck_obj(uintptr_t val) {
     }
 }
 
-long tagged_ptr_to_fixnum(uintptr_t val) {
-    typecheck_fixnum(val);
-    return (long)val >> 3;
+
+long tagged_ptr_to_long(uintptr_t val) {
+    typecheck_obj(val);
+    void *objPtr = (void*)untag_ptr(val);
+    struct Object *obj = (struct Object*)objPtr;
+    long *longPtr = (long*)obj->rawPtr;
+    return *longPtr;
+}
+
+long long_to_tagged_ptr(long val) {
+    // Again, minor annoyance but we need to allocate the result somewhere so the Object result can take a pointer
+    long *longPtr = malloc(sizeof(long));
+    if (!longPtr) {
+        printf("Could not allocate memory for boxed long");
+        exit(-1);
+    }
+
+    memcpy(longPtr, &val, sizeof(long));
+
+    struct Object *objPtr = malloc(sizeof(struct Object));
+    objPtr->type = OBJ_TYPE_LONG;
+    objPtr->rawPtr = longPtr;
+
+    uintptr_t resValue = (uintptr_t)objPtr;
+    resValue = resValue | TYPE_TAG_OBJ;
+
+    return resValue;
 }
 
 uintptr_t add(uintptr_t val1, uintptr_t val2) {
-    long raw1 = tagged_ptr_to_fixnum(val1);
-    long raw2 = tagged_ptr_to_fixnum(val2);
+    long raw1 = tagged_ptr_to_long(val1);
+    long raw2 = tagged_ptr_to_long(val2);
 
     long result = raw1 + raw2;
-
-    uintptr_t res = ((uintptr_t)result << 3) | 0x1;
-    return res;
+    return long_to_tagged_ptr(result);
 }
 
 uintptr_t minus(uintptr_t val1, uintptr_t val2) {
-    long raw1 = tagged_ptr_to_fixnum(val1);
-    long raw2 = tagged_ptr_to_fixnum(val2);
+    long raw1 = tagged_ptr_to_long(val1);
+    long raw2 = tagged_ptr_to_long(val2);
 
     long result = raw1 - raw2;
-
-    uintptr_t res = ((uintptr_t)result << 3) | 0x1;
-    return res;
+    return long_to_tagged_ptr(result);
 }
 
-uintptr_t mod(uintptr_t numberTaggedFixnum, uintptr_t modulusTaggedFixnum) {
-    long rawNumber = tagged_ptr_to_fixnum(numberTaggedFixnum);
-    long rawModulus = tagged_ptr_to_fixnum(modulusTaggedFixnum);
+uintptr_t mod(uintptr_t numberTaggedPtr, uintptr_t modulusTaggedPtr) {
+    long rawNumber = tagged_ptr_to_long(numberTaggedPtr);
+    long rawModulus = tagged_ptr_to_long(modulusTaggedPtr);
 
     long result = rawNumber % rawModulus;
 
@@ -464,8 +491,7 @@ uintptr_t mod(uintptr_t numberTaggedFixnum, uintptr_t modulusTaggedFixnum) {
         result = rawModulus + result;  // result is negative
     }
 
-    uintptr_t res = ((uintptr_t)result << 3) | 0x1;
-    return res;
+    return long_to_tagged_ptr(result);
 }
 
 // returns 0 if val is t; for example allows a subsequent cbz or cbnz instruction to react to zero when the last result
@@ -487,9 +513,6 @@ long is_nil(uintptr_t taggedVal) {
     return -1;
 }
 
-uintptr_t untag_ptr(uintptr_t taggedPtr) {
-     return taggedPtr & 0xFFFFFFFFFFFFFFF8;
-}
 
 void *alloc_captures(int capturesLen) {
     return malloc(capturesLen * 8);
@@ -692,22 +715,52 @@ uintptr_t mapcar(uintptr_t taggedFunctionObj, uintptr_t taggedCons) {
 }
 
 uintptr_t oneplus(uintptr_t val) {
-    long raw = tagged_ptr_to_fixnum(val);
+    long raw = tagged_ptr_to_long(val);
 
     long rawResult = raw + 1;
-
-    uintptr_t res = ((uintptr_t)rawResult << 3) | 0x1;
-    return res;
+    return long_to_tagged_ptr(rawResult);
 }
 
 uintptr_t eq(uintptr_t val1, uintptr_t val2) {
-    // We can do a direct comparison of va1 and val2 - the result of eq is true if and only if we're referring to
-    // either the same object in memory (tagged pointers should be equal) or a fixnum, or a symbol table entry etc etc.
-    if (val1 == val2) {
-        return t_sym.variableSlot;
+    // For numeric types we compare the underlying value of the numeric value
+
+    RUNTIME_TYPE type1 = determineType(val1);
+    RUNTIME_TYPE type2 = determineType(val2);
+
+    if (type1 == TYPE_OBJ && type2 == TYPE_OBJ) {
+        struct Object *obj1Ptr = (struct Object*)untag_ptr(val1);
+        struct Object *obj2Ptr = (struct Object*)untag_ptr(val2);
+
+        if (obj1Ptr->type != obj2Ptr->type) {
+            printf("eq(): operands were not the same object type: %s, %s\n", printValue(val1, true), printValue(val2, true));
+            exit(-1);
+        }
+
+        // Currently only supported for numeric types
+        if (obj1Ptr->type == OBJ_TYPE_LONG) {
+            long *longPtr1 = (long*)obj1Ptr->rawPtr;
+            long *longPtr2 = (long*)obj2Ptr->rawPtr;
+
+            if (*longPtr1 == *longPtr2) {
+                return t_sym.variableSlot;
+            }
+            else {
+                return nil_sym.variableSlot;
+            }
+        }
+        else {
+            printf("eq(): unsupported obj type: %ld\n", obj1Ptr->type);
+            exit(-1);
+        }
     }
     else {
-        return nil_sym.variableSlot;
+        // For now just comparing equality
+        if (val1 == val2) {
+            return t_sym.variableSlot;
+        }
+        else {
+            return nil_sym.variableSlot;
+        }
     }
 }
 
@@ -715,10 +768,15 @@ void inc_global(uintptr_t symbolEntry) {
     typecheck_symbol(symbolEntry);
     struct SymbolEntry *symEntry = (struct SymbolEntry*)(symbolEntry & 0xFFFFFFFFFFFFFFF8);
     uintptr_t currentVal = symEntry->variableSlot;
-    typecheck_fixnum(currentVal);
+    long newLong = tagged_ptr_to_long(currentVal) + 1;
+    uintptr_t newVal = long_to_tagged_ptr(newLong);
 
-    // Instead of incrementing fixnum by 1, we increment by 8 as the low 3 bits are for the type tag
-    symEntry->variableSlot = symEntry->variableSlot+8;
+    symEntry->variableSlot = newVal;
+}
+
+uintptr_t inc_long(uintptr_t currVal) {
+    long newVal = tagged_ptr_to_long(currVal) + 1;
+    return long_to_tagged_ptr(newVal);
 }
 
 uintptr_t open(uintptr_t fileSpec) {
@@ -871,11 +929,8 @@ uintptr_t format(uintptr_t *args, long numArgs) {
 }
 
 uintptr_t gt(uintptr_t arg1, uintptr_t arg2) {
-    typecheck_fixnum(arg1);
-    typecheck_fixnum(arg2);
-
-    long val1 = arg1 >> 3;
-    long val2 = arg2 >> 3;
+    long val1 = tagged_ptr_to_long(arg1);
+    long val2 = tagged_ptr_to_long(arg2);
 
     if (val1 > val2) {
         return t_sym.variableSlot;
@@ -1141,14 +1196,12 @@ uintptr_t subseq(uintptr_t *args, long numArgs) {
 
     // type-check and acquire start offset
     uintptr_t startPosTaggedPtr = args[1];
-    typecheck_fixnum(startPosTaggedPtr);
-    long startPos = (long)(startPosTaggedPtr >> 3);
+    long startPos = tagged_ptr_to_long(startPosTaggedPtr);
 
     long endPos = strlen(rawInputStr);
     if (numArgs == 3) {
         uintptr_t endPosTaggedPtr = args[2];
-        typecheck_fixnum(endPosTaggedPtr);
-        endPos = (long)(endPosTaggedPtr >> 3);
+        endPos = tagged_ptr_to_long(endPosTaggedPtr);
     }
 
     long length = endPos - startPos;
@@ -1185,20 +1238,43 @@ uintptr_t parseInteger(uintptr_t taggedStr) {
     typecheck_string(taggedStr);
     char *rawInputStr = (char*)(taggedStr & 0xFFFFFFFFFFFFFFF8);
 
-    int val = strtol(rawInputStr, NULL, 10);
-
-    uintptr_t res = ((uintptr_t)val << 3) | TYPE_TAG_FIXNUM;
-    return res;
+    long val = strtol(rawInputStr, NULL, 10);
+    return long_to_tagged_ptr(val);
 }
 
-uintptr_t mk_float(long floatValAsLong) {
-    double *doublePtr = malloc(sizeof(double*));
-    if (doublePtr == NULL) {
-        printf("Could not allocate memory for floating-point value ptr\n");
+uintptr_t mk_long(long longValue) {
+    // First allocate the long on the heap - forced to do this for now as the object value slot must point to something
+    long *longPtr = malloc(sizeof(long));
+    if (longPtr == NULL) {
+        printf("Could not allocate memory for long value\n");
         exit(-1);
     }
 
-    memcpy(doublePtr, &floatValAsLong, sizeof(double*));
+    memcpy(longPtr, &longValue, sizeof(long));
+
+    // TODO val of the object should be flexible so it can just be the long itself
+    struct Object obj = {OBJ_TYPE_LONG, longPtr};
+    void *objPtr = malloc(sizeof(struct Object));
+    if (objPtr == NULL) {
+        printf("Could not allocate memory for long object\n");
+        exit(-1);
+    }
+
+    memcpy(objPtr, &obj, sizeof(struct Object));
+
+    uintptr_t objVal = (uintptr_t)objPtr;
+    objVal = objVal | TYPE_TAG_OBJ;
+    return objVal;
+}
+
+uintptr_t mk_float(long floatValAsLong) {
+    double *doublePtr = malloc(sizeof(double));
+    if (doublePtr == NULL) {
+        printf("Could not allocate memory for floating-point value\n");
+        exit(-1);
+    }
+
+    memcpy(doublePtr, &floatValAsLong, sizeof(double));
 
     // TODO val of the object should be flexible so it can just be the double itself
     struct Object obj = {OBJ_TYPE_FLOAT, doublePtr};

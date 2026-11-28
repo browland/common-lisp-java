@@ -154,7 +154,8 @@ public class CompilerBackend {
 
     public void handleIntOperand(IntAtom intAtom) {
         System.out.printf("Storing int literal operand %d to register 0\n", intAtom.getValue());
-        asmGenerator.writeLongToRegister(0, intAtom.getFixNum());
+        asmGenerator.writeLongToRegister(0, intAtom.getValue());
+        asmGenerator.callFunction("_mk_long");
     }
 
     public void handleFloatOperand(FloatAtom floatAtom) {

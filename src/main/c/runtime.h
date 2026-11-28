@@ -1,4 +1,3 @@
-#define TYPE_FIXNUM 1
 #define TYPE_SYMBOL 2
 #define TYPE_FUNCTION 3
 #define TYPE_CONS 4
@@ -8,7 +7,6 @@
 #define TYPE_UNKNOWN 999
 
 #define TYPE_MASK 0x7
-#define TYPE_TAG_FIXNUM 0x1L
 #define TYPE_TAG_FUNCTION 0x2L
 #define TYPE_TAG_CLOSURE 0x3L
 #define TYPE_TAG_SYMBOL 0x4L
@@ -17,7 +15,8 @@
 #define TYPE_TAG_OBJ 0x7L
 
 #define OBJ_TYPE_STREAM 0x1L
-#define OBJ_TYPE_FLOAT 0x2L
+#define OBJ_TYPE_LONG 0x2L
+#define OBJ_TYPE_FLOAT 0x3L
 
 #define NAMESPACE_VARIABLE 0
 #define NAMESPACE_FUNCTION 1

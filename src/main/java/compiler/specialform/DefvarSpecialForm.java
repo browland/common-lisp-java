@@ -5,10 +5,10 @@ import syntaxtree.Node;
 import syntaxtree.RList;
 
 /*
- We initialise the symbol table entry with null in the data namespace slot.
- At runtime, the expression will be evaluated and written to the data namespace slot.
- Arguably we could write the data slot statically if we know it's being set to a compile-time constant (e.g. a fixnum)
- but that could be done later.
+ * We initialise the symbol table entry with null in the data namespace slot.
+ * At runtime, the expression will be evaluated and written to the data namespace slot.
+ * Arguably we could write the data slot statically if we know it's being set to a compile-time constant but that could be
+ * done later.
  */
 public class DefvarSpecialForm implements SpecialForm {
     @Override

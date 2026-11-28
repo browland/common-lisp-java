@@ -33,12 +33,11 @@ public class IncfSpecialForm implements SpecialForm {
             backend.callFunction("_inc_global");
         }
         else {
-            // We need to increment the fixnum at the stack offset, bearing in mind that fixnums have 3 low bits of type tag
-            // (so increment by 8).
+            // We increment the long - we know its stack offset
             int offset = optionalOffset.get();
             backend.writeAsm("""
                     ldr x0, [fp, #%d]
-                    add x0, x0, #8
+                    bl _inc_long
                     str x0, [fp, #%d]
                     """.formatted(offset, offset));
         }

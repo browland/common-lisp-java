@@ -33,22 +33,55 @@ class CompilerSpec extends Specification {
 
         where:
         program                                              || expectedResult
-        "2"                                                  || "2"
-        "-2"                                                 || "-2"
         "(1+ 1)"                                             || "2"
         "nil"                                                || "nil"
         "t"                                                  || "t"
-        "(+ 1 2)"                                            || "3"
-        "(+ 1 2)"                                            || "3"
-        "(+ 1 (+ 1 2))"                                      || "4"
-        "(> 2 1)"                                            || "t"
-        "(> 1 2)"                                            || "nil"
         "(defvar two (+ 1 1)) (if t two (+ 1 2))"            || "2"
         "(defvar *x* 2) (if nil nil *x*)"                    || "2"
         "(let ((x 1)) (+ x 1))"                              || "2"
         "(let ((x 1)) (let ((y 2)) (+ x y)))"                || "3"
         "(defvar *x* 1) (setq *x* 2) *x*"                    || "2"
         "(let ((x 1)) (setq x 2) x)"                         || "2"
+    }
+
+    def "add tests"() {
+        when:
+        compile(program)
+
+        then:
+        run() ==  expectedResult
+
+        where:
+        program                                              || expectedResult
+        "(+ 1 2)"                                            || "3"
+        "(+ 1 2)"                                            || "3"
+        "(+ 1 (+ 1 2))"                                      || "4"
+    }
+
+    def "gt tests"() {
+        when:
+        compile(program)
+
+        then:
+        run() ==  expectedResult
+
+        where:
+        program                                              || expectedResult
+        "(> 2 1)"                                            || "t"
+        "(> 1 2)"                                            || "nil"
+    }
+
+    def "integer tests"() {
+        when:
+        compile(program)
+
+        then:
+        run() ==  expectedResult
+
+        where:
+        program                                              || expectedResult
+        "2"                                                  || "2"
+        "-2"                                                 || "-2"
     }
 
     def "float tests"() {
