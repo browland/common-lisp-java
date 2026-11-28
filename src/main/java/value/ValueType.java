@@ -11,4 +11,5 @@ public enum ValueType {
     VALUES,
     CHAR_IN_STREAM,
     CHARACTER,
+    FLOAT_LITERAL,
 }

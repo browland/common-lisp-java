@@ -85,9 +85,34 @@ public class AsmGenerator {
      * pos starts from 0 and is used to determine the register
      */
     public void writeLongToRegister(int regNum, long fixNum) {
-        context.write("""
+        // Check if we need to mov a series of 16 bit immediates (mov can only take a 16 bit immediate)
+        if (fixNum > Math.pow(2, 16) || fixNum < (-1 * Math.pow(2, 16))) {
+            long lowTwoBytes = fixNum & 0xFFFF;
+            context.write("""
+    movz x%d, #%d          ;; move low bytes 0-1
+  """.formatted(regNum, lowTwoBytes));
+
+            long midLowTwoBytes = (fixNum & 0xFFFF0000L) >> 16;
+            context.write("""
+    movk x%d, #%d, lsl #16 ;; move bytes 2-3
+  """.formatted(regNum, midLowTwoBytes));
+
+            long midHighTwoBytes = (fixNum & 0xFFFF00000000L) >> 32;
+            context.write("""
+    movk x%d, #%d, lsl #32 ;; move bytes 4-5
+  """.formatted(regNum, midHighTwoBytes));
+
+            long highTwoBytes = (fixNum & 0xFFFF000000000000L) >> 48;
+            context.write("""
+    movk x%d, #%d, lsl #48 ;; move bytes 6-7
+  """.formatted(regNum, highTwoBytes));
+        }
+        else {
+            context.write("""
     mov x%d, #%d          ;; move operand (fixnum) to provided register
   """.formatted(regNum, fixNum));
+        }
+
     }
 
     public void storeResultToStack(int operandNum) {

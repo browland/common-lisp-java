@@ -51,6 +51,18 @@ class CompilerSpec extends Specification {
         "(let ((x 1)) (setq x 2) x)"                         || "2"
     }
 
+    def "float tests"() {
+        when:
+        compile(program)
+
+        then:
+        run() ==  expectedResult
+
+        where:
+        program                                              || expectedResult
+        "1.1"                                                || "1.100000"
+    }
+
     def "string tests"() {
         when:
         compile(program)

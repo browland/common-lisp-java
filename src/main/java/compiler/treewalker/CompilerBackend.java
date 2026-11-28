@@ -157,6 +157,17 @@ public class CompilerBackend {
         asmGenerator.writeLongToRegister(0, intAtom.getFixNum());
     }
 
+    public void handleFloatOperand(FloatAtom floatAtom) {
+        System.out.printf("Storing float (64 bit) literal operand %f to register 0\n", floatAtom.getValue());
+
+        // Get raw bits of floating point value, store in a long (64 bit int) and pass that into C runtime to convert
+        // to float object (easier, more direct, than writing a float register via asm).
+        double value = floatAtom.getValue();
+        long valueAsLong = Double.doubleToRawLongBits(value);
+        asmGenerator.writeLongToRegister(0, valueAsLong);
+        asmGenerator.callFunction("_mk_float");
+    }
+
     public void writeLongToRegister(long value, int regNum) {
         System.out.printf("Storing int literal operand %d to register %d\n", value, regNum);
         asmGenerator.writeLongToRegister(regNum, value);

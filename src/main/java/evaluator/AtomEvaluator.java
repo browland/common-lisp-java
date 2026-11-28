@@ -34,6 +34,11 @@ public class AtomEvaluator {
             try {
                 int intValue = Integer.parseInt(atomStringValue);
                 return new IntegerValue(intValue);
+            } catch (NumberFormatException e) {}  // unhandled
+
+            try {
+                double doubleValue = Double.parseDouble(atomStringValue);
+                return new FloatValue(doubleValue);
             } catch (NumberFormatException e) {
                 throw new EvaluationException("Unbound variable %s".formatted(atomStringValue));
             }

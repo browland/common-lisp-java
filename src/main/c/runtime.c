@@ -356,6 +356,10 @@ void printResult(uintptr_t result) {
         if (objectPtr->type == OBJ_TYPE_STREAM) {
             printf("#<STREAM %p>\n", objectPtr->rawPtr);
         }
+        else if (objectPtr->type == OBJ_TYPE_FLOAT) {
+            double *doublePtr = (double*)objectPtr->rawPtr;
+            printf("%f\n", *(doublePtr));
+        }
         else {
             printf("printResult: unknown object type: %ld\n", objectPtr->type);
             exit(-1);
@@ -1185,4 +1189,28 @@ uintptr_t parseInteger(uintptr_t taggedStr) {
 
     uintptr_t res = ((uintptr_t)val << 3) | TYPE_TAG_FIXNUM;
     return res;
+}
+
+uintptr_t mk_float(long floatValAsLong) {
+    double *doublePtr = malloc(sizeof(double*));
+    if (doublePtr == NULL) {
+        printf("Could not allocate memory for floating-point value ptr\n");
+        exit(-1);
+    }
+
+    memcpy(doublePtr, &floatValAsLong, sizeof(double*));
+
+    // TODO val of the object should be flexible so it can just be the double itself
+    struct Object obj = {OBJ_TYPE_FLOAT, doublePtr};
+    void *objPtr = malloc(sizeof(struct Object));
+    if (objPtr == NULL) {
+        printf("Could not allocate memory for floating-point object\n");
+        exit(-1);
+    }
+
+    memcpy(objPtr, &obj, sizeof(struct Object));
+
+    uintptr_t objVal = (uintptr_t)objPtr;
+    objVal = objVal | TYPE_TAG_OBJ;
+    return objVal;
 }

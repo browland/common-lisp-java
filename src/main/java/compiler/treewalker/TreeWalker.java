@@ -115,6 +115,10 @@ public class TreeWalker {
             // Operand index 0 since this is a bare atom
             backend.handleIntOperand(intAtom);
         }
+        else if (typedAtom instanceof FloatAtom floatAtom) {
+            // Operand index 0 since this is a bare atom
+            backend.handleFloatOperand(floatAtom);
+        }
         else if (typedAtom instanceof StringAtom stringAtom) {
             backend.handleStringLiteral(stringAtom);
         }
