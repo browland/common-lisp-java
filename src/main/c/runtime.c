@@ -50,6 +50,7 @@ uintptr_t mapcar(uintptr_t functionObj, uintptr_t taggedCons);
 uintptr_t oneplus(uintptr_t val);
 uintptr_t eq(uintptr_t val1, uintptr_t val2);
 uintptr_t gt(uintptr_t val1, uintptr_t val2);
+uintptr_t lt(uintptr_t val1, uintptr_t val2);
 uintptr_t open(uintptr_t fileSpec);
 uintptr_t close(uintptr_t taggedStreamObj);
 uintptr_t readLine(uintptr_t taggedStreamObj, uintptr_t terminateResult);
@@ -146,6 +147,11 @@ struct Function gt_fxn = {
     (uintptr_t)&gt
 };
 
+struct Function lt_fxn = {
+    "<",
+    (uintptr_t)&lt
+};
+
 struct Function assoc_fxn = {
     "assoc",
     (uintptr_t)&assoc
@@ -189,6 +195,7 @@ struct SymbolEntry cdr_sym = {"cdr", (uintptr_t)NULL, (uintptr_t)&cdr_fxn + TYPE
 struct SymbolEntry mapcar_sym = {"mapcar", (uintptr_t)NULL, (uintptr_t)&mapcar_fxn + TYPE_TAG_FUNCTION};
 struct SymbolEntry CL_312B_sym = {"1+", (uintptr_t)NULL, (uintptr_t)&oneplus_fxn + TYPE_TAG_FUNCTION};
 struct SymbolEntry CL_3E_sym = {">", (uintptr_t)NULL, (uintptr_t)&gt_fxn + TYPE_TAG_FUNCTION};
+struct SymbolEntry CL_3C_sym = {"<", (uintptr_t)NULL, (uintptr_t)&lt_fxn + TYPE_TAG_FUNCTION};
 struct SymbolEntry eq_sym = {"eq", (uintptr_t)NULL, (uintptr_t)&eq_fxn + TYPE_TAG_FUNCTION};
 struct SymbolEntry open_sym = {"open", (uintptr_t)NULL, (uintptr_t)&open_fxn + TYPE_TAG_FUNCTION};
 struct SymbolEntry close_sym = {"close", (uintptr_t)NULL, (uintptr_t)&close_fxn + TYPE_TAG_FUNCTION};
@@ -835,18 +842,33 @@ uintptr_t eq(uintptr_t val1, uintptr_t val2) {
     }
 }
 
-void inc_global(uintptr_t symbolEntry, size_t delta) {
+void inc_global(uintptr_t symbolEntry, uintptr_t delta, bool deltaIsBoxed) {
     typecheck_symbol(symbolEntry);
     struct SymbolEntry *symEntry = (struct SymbolEntry*)(symbolEntry & 0xFFFFFFFFFFFFFFF8);
     uintptr_t currentVal = symEntry->variableSlot;
-    long newLong = tagged_ptr_to_long(currentVal) + delta;
+
+    long newLong;
+    if (!deltaIsBoxed) {
+        newLong = tagged_ptr_to_long(currentVal) + delta;
+    }
+    else {
+        newLong = tagged_ptr_to_long(currentVal) + tagged_ptr_to_long(delta);
+    }
+
     uintptr_t newVal = long_to_tagged_ptr(newLong);
 
     symEntry->variableSlot = newVal;
 }
 
-uintptr_t inc_long(uintptr_t currVal, size_t delta) {
-    long newVal = tagged_ptr_to_long(currVal) + delta;
+uintptr_t inc_long(uintptr_t currVal, size_t delta, bool deltaIsBoxed) {
+    long newVal;
+    if (!deltaIsBoxed) {
+        newVal = tagged_ptr_to_long(currVal) + delta;
+    }
+    else {
+        newVal = tagged_ptr_to_long(currVal) + tagged_ptr_to_long(delta);
+    }
+
     return long_to_tagged_ptr(newVal);
 }
 
@@ -1011,6 +1033,17 @@ uintptr_t gt(uintptr_t arg1, uintptr_t arg2) {
     }
 }
 
+uintptr_t lt(uintptr_t arg1, uintptr_t arg2) {
+    long val1 = tagged_ptr_to_long(arg1);
+    long val2 = tagged_ptr_to_long(arg2);
+
+    if (val1 < val2) {
+        return t_sym.variableSlot;
+    }
+    else {
+        return nil_sym.variableSlot;
+    }
+}
 
 uintptr_t assoc(uintptr_t taggedKey, uintptr_t taggedCons) {
     RUNTIME_TYPE keyType = determineType(taggedKey);

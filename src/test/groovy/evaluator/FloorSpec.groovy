@@ -2,21 +2,36 @@ package evaluator
 
 
 import spock.lang.Specification
+import value.FloatValue
 import value.IntegerValue
 import value.Value
 import value.ValuesValue
 
 class FloorSpec extends Specification {
-    def "simple test"() {
+
+    def "no remainder"() {
         given:
         def interpreter = new Interpreter()
 
-        def program = "(floor 3 2)";
+        def program = "(floor 3)";
 
         when:
         Value<?> result = interpreter.interpret(program)
 
         then:
-        result == new ValuesValue(List.of(new IntegerValue(1), new IntegerValue(1)))
+        result == new ValuesValue(List.of(new IntegerValue(3), new FloatValue(0)))
+    }
+
+    def "non-zero remainder"() {
+        given:
+        def interpreter = new Interpreter()
+
+        def program = "(floor 3.5)";
+
+        when:
+        Value<?> result = interpreter.interpret(program)
+
+        then:
+        result == new ValuesValue(List.of(new IntegerValue(3), new FloatValue(0.5)))
     }
 }

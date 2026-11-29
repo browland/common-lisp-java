@@ -89,6 +89,7 @@ public class CompilerBackend {
         functionsMap.put("mapcar", new Function("mapcar", false));
         functionsMap.put("1+", new Function(SymbolMangling.mangle("1+"), false));
         functionsMap.put(">", new Function(SymbolMangling.mangle(">"), false));
+        functionsMap.put("<", new Function(SymbolMangling.mangle("<"), false));
         functionsMap.put("eq", new Function("eq", false));
         functionsMap.put("open", new Function("open", false));
         functionsMap.put("close", new Function("close", false));

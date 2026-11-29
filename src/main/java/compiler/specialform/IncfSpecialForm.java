@@ -28,30 +28,59 @@ public class IncfSpecialForm implements SpecialForm {
             throw new IllegalArgumentException("incf: symbol is not bound");
         }
 
-        // TODO handle arbitrary forms in the 'delta' node, not just integer literals
         int delta = 1;
-        if (rlist.size() == 3 && rlist.get(2) instanceof Atom deltaAtom) {
-            TypedAtom<?> typedAtom = TypeCoercer.coerceType(deltaAtom);
-            if (typedAtom instanceof IntAtom intAtom) {
-                delta = intAtom.getValue();
+        boolean deltaFormSupplied = false;
+        if (rlist.size() == 3) {
+            if (rlist.get(2) instanceof Atom deltaAtom) {
+                TypedAtom<?> typedAtom = TypeCoercer.coerceType(deltaAtom);
+                if (typedAtom instanceof IntAtom intAtom) {
+                    delta = intAtom.getValue();
+                }
+            }
+            else {
+                // eval delta form - delta will be in x0
+                treeWalker.walkTree(rlist.get(2));
+                deltaFormSupplied = true;
             }
         }
 
         // If global var then load pointer to start of symbol entry
         if (isGlobalVariable) {
+            if (deltaFormSupplied) {
+                backend.writeAsm("mov x1, x0  ; incf: move evaluated delta into x1 before loading current variable value into x0");
+                backend.writeLongToRegister(1, 2);  // Declare we're using a boxed delta
+            }
+
             backend.handleSymbolOperandNoLookup(symbolValue);
-            backend.writeLongToRegister(delta, 1);
+
+            if (!deltaFormSupplied) {
+                backend.writeLongToRegister(delta, 1);
+                backend.writeLongToRegister(0, 2);  // Declare we're not using a boxed delta
+            }
             backend.callFunction("_inc_global");
         }
         else {
             // We increment the long - we know its stack offset
             int offset = optionalOffset.get();
-            backend.writeAsm("""
+
+            if (deltaFormSupplied) {
+                backend.writeAsm("""
+                    mov x1, x0  ; incf: move evaluated delta into x1 before loading current binding value into x0
+                    ldr x0, [fp, #%d]
+                    mov x2, #1  ; incf: declare that we're using a boxed delta
+                    bl _inc_long
+                    str x0, [fp, #%d]
+                    """.formatted(offset, offset));
+            }
+            else {
+                backend.writeAsm("""
                     ldr x0, [fp, #%d]
                     mov x1, #%d
+                    mov x2, #0  ; incf: declare that we're not using a boxed delta
                     bl _inc_long
                     str x0, [fp, #%d]
                     """.formatted(offset, delta, offset));
+            }
         }
 
         // Load resulting value of symbol (works for either binding or global)

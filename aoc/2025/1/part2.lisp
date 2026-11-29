@@ -24,12 +24,13 @@
     (< residue start)
     (> residue start)))
 
-(defun consider (start steps direction)
-  (let* ((residue (turn start steps direction))
-        (fullTurns (rotations steps))
-        (residualZeroCrossing (zeroCrossing start residue direction)))
-    (if residualZeroCrossing (incf fullTurns))
-    fullTurns))
+; no let* yet, so nested lets
+(defun countZeroCrossings (start steps direction)
+  (let ((residue (turn start steps direction))
+        (fullTurns (rotations steps)))
+    (let ((residualZeroCrossing (zeroCrossing start residue direction)))
+      (if residualZeroCrossing (incf fullTurns))
+      fullTurns)))
 
 ;; also get no. of whole rotations = clicks
 (defmacro with-open-file ((sref_var file) &rest forms)
@@ -58,17 +59,20 @@
 
 (defvar *operationPairs* (mapcar #'extractParts *reversedLines*))
 
-;; in CL:
+;; in sbcl (using proper dolist macro):
 ;(dolist (pair *operationPairs* *zeroes*)
 ;  (let ((direction (if (string= (car pair) "R") :cw :acw))
 ;        (steps (parse-integer (car (cdr pair)))))
-;    (incf *zeroes* (consider *pos* steps direction))
-;    (setq *pos* (turn *pos* steps direction))))
+;    (format t "before this turn: pos: ~S, pair: ~S, direction: ~S, steps: ~S, zeroes: ~S~%" *pos* pair direction steps *zeroes*)
+;    (incf *zeroes* (countZeroCrossings *pos* steps direction))
+;    (setq *pos* (turn *pos* steps direction))
+;    (format t "after this turn: new pos: ~S, zeroes: ~S~%" *pos* *zeroes*)))
 
+; our version (with our own dolist)
 (dolist *operationPairs* #'(lambda (pair)
   (let ((direction (if (string= (car pair) "R") :cw :acw))
         (steps (parse-integer (car (cdr pair)))))
-    (incf *zeroes* (consider *pos* steps direction))
+    (incf *zeroes* (countZeroCrossings *pos* steps direction))
     (setq *pos* (turn *pos* steps direction)))))
 
 *zeroes*

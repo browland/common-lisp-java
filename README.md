@@ -149,15 +149,14 @@ This is all implemented from the ground up, so this project is not based on LLVM
 Current Issues:
 0. captured variables are not being updated within closures as there's a copy of the captures in the closure stack; need to 
    copy them back to the outer stack frame
-1. mapcar stops at 10 elements; use a while loop instead and realloc as we go? (eventually maybe store remaining length in ConsCell?)
-2. Let bindings can shadow free variables
-3. Funcall not working yet for quoted function
-4. Vector type, and backport string to it
-5. Need to understand inline asm better in funcall (and see issue below re. variadic function limits)
-6. Deal with deprecated sprintf
-7. We have a bug with variadic functions when args length > 7, since we use registers and case statements for each arg length
-8. Can we handle hyphens in symbols?
-9. Fix dolist to work like CL e.g. (dolist (x *lines* *reversedLines*) (setq *reversedLines* (cons x *reversedLines*)))
-10. How do we handle floating point values as tagged vals (how can we re-purpose 3 bits of the IEEE-754 layout?)
-11. Implement floor and divide
-12. C functions should have a prefix to avoid conflicts (e.g. floor).
+1. Let bindings can shadow free variables
+2. Funcall not working yet for quoted function
+3. Vector type, and backport string to it
+4. Need to understand inline asm better in funcall (and see issue below re. variadic function limits)
+5. Deal with deprecated sprintf
+6. We have a bug with variadic functions when args length > 7, since we use registers and case statements for each arg length
+7. Can we handle hyphens in symbols?
+8. Fix dolist to work like CL e.g. (dolist (x *lines* *reversedLines*) (setq *reversedLines* (cons x *reversedLines*)))
+9. C functions should have a prefix to avoid conflicts (e.g. floor).
+10. Need to impl let* as we often want to init things based on prev. inits
+11. Handle ~% for newline in format

@@ -34,13 +34,35 @@ class CompilerSpec extends Specification {
         where:
         program                                              || expectedResult
         "(1+ 1)"                                             || "2"
-        "nil"                                                || "nil"
-        "t"                                                  || "t"
         "(defvar two (+ 1 1)) (if t two (+ 1 2))"            || "2"
         "(defvar *x* 2) (if nil nil *x*)"                    || "2"
+        "(defvar *x* 1) (setq *x* 2) *x*"                    || "2"
+    }
+
+    def "symbol tests"() {
+        when:
+        compile(program)
+
+        then:
+        run() ==  expectedResult
+
+        where:
+        program                                              || expectedResult
+        "nil"                                                || "nil"
+        "t"                                                  || "t"
+    }
+
+    def "let tests"() {
+        when:
+        compile(program)
+
+        then:
+        run() ==  expectedResult
+
+        where:
+        program                                              || expectedResult
         "(let ((x 1)) (+ x 1))"                              || "2"
         "(let ((x 1)) (let ((y 2)) (+ x y)))"                || "3"
-        "(defvar *x* 1) (setq *x* 2) *x*"                    || "2"
         "(let ((x 1)) (setq x 2) x)"                         || "2"
     }
 
@@ -69,6 +91,19 @@ class CompilerSpec extends Specification {
         program                                              || expectedResult
         "(> 2 1)"                                            || "t"
         "(> 1 2)"                                            || "nil"
+    }
+
+    def "lt tests"() {
+        when:
+        compile(program)
+
+        then:
+        run() ==  expectedResult
+
+        where:
+        program                                              || expectedResult
+        "(< 2 1)"                                            || "nil"
+        "(< 1 2)"                                            || "t"
     }
 
     def "integer tests"() {
@@ -322,6 +357,8 @@ class CompilerSpec extends Specification {
         "(let ((x 1)) (incf x) x)"                           || "2"
         "(defvar *x* 1) (incf *x* 2) *x*"                    || "3"
         "(let ((x 1)) (incf x 2) x)"                         || "3"
+        "(defvar *x* 1) (incf *x* (+ 1 1)) *x*"              || "3"
+        "(let ((x 1)) (incf x (+ 1 1)) x)"                   || "3"
     }
 
     def "mod tests"() {
