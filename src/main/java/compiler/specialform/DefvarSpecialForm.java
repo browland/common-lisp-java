@@ -17,14 +17,14 @@ public class DefvarSpecialForm implements SpecialForm {
         SymbolAtom symbolAtom = TypedAtom.toSymbolAtom(symbolNode);
         String symbolValue = symbolAtom.getValue();
 
-        // Record that this symbol is associated with a value in the data namespace
-        backend.recordVariableExists(symbolValue);
-
         // Generate the global variable for this symbol
         boolean symbolCreated = backend.initialiseSymbol(symbolValue, false);
         if (!symbolCreated) {
             throw new IllegalArgumentException("Trying to re-create symbol table entry for " + symbolValue);
         }
+
+        // Record that this symbol is associated with a value in the data namespace
+        backend.recordVariableExists(symbolValue);
 
         // Reserve space on stack - pretend 2 variables to get multiple of 16 bytes
         backend.reserveStackForVariables(2);
