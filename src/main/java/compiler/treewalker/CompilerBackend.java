@@ -185,9 +185,14 @@ public class CompilerBackend {
         functionPrologue(name);
     }
 
+    boolean symbolIsDeclared(String symbol) {
+        return definedSymbolsInNamespace.contains(symbol) || functionsMap.containsKey(symbol) || specialForms.containsKey(symbol)
+                || declaredVariableNames.contains(symbol) || declaredMacroNames.contains(symbol);
+    }
+
     // returns true if was created; false if already existed.
     public boolean initialiseSymbol(String symbol, boolean keyword) {
-        if (definedSymbolsInNamespace.contains(symbol)) {
+        if (symbolIsDeclared(symbol)) {
             return false;
         }
 

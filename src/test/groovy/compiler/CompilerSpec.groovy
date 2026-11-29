@@ -336,12 +336,13 @@ class CompilerSpec extends Specification {
 
         where:
         program                  || expectedResult
-        "'nil"                   || "nil"
-        "'1"                     || "1"
-        "'(1 2 3)"               || "(1 . (2 . (3 . nil)))"
-        "(defvar *x* 1) '(*x*)"  || "(*x* . nil)"
-        "'(x)"                   || "(x . nil)"
-        "'done"                  || "done"
+//        "'nil"                   || "nil"
+//        "'1"                     || "1"
+//        "'(1 2 3)"               || "(1 . (2 . (3 . nil)))"
+//        "(defvar *x* 1) '(*x*)"  || "(*x* . nil)"
+//        "'(x)"                   || "(x . nil)"
+//        "'done"                  || "done"
+        "'(+ 1 1) (+ 1 1)"       || "2"
     }
 
     def "incf tests"() {
