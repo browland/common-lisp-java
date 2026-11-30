@@ -522,6 +522,19 @@ class CompilerSpec extends Specification {
         "(let ((x 1)) (funcall (lambda (foo) (+ foo 1)) x))"  || "2"
     }
 
+    def "progn test"() {
+        when:
+        compile(program)
+
+        then:
+        run() == expectedResult
+
+        where:
+        program                                               || expectedResult
+        "(progn (+ 1 1) (+ 1 2))"                             || "3"
+        "(if t (progn (+ 1 1) (+ 1 2)) nil)"                  || "3"
+    }
+
     def compile(String program) {
         Compiler compiler = new Compiler(false)
         compiler.compile(program)

@@ -114,6 +114,7 @@ public class CompilerBackend {
         specialForms.put("go", new GoSpecialForm());
         specialForms.put("quote", new QuoteSpecialForm());
         specialForms.put("incf", new IncfSpecialForm());
+        specialForms.put("progn", new PrognSpecialForm());
 
         declaredVariableNames.add("t");
         declaredVariableNames.add("nil");
