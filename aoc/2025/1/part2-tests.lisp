@@ -10,19 +10,14 @@
 (defun rotations (steps)
   (floor (/ steps 100)))
 
-; fiddly impl until we implement 'cond'
+; fiddly nested 'if's until we implement 'cond'
 (defun zeroCrossing (start residue direction)
-  (if (eq direction :cw)
-    (if (< residue start)
-        (if (eq start 0) nil t)
-        (if (eq residue 0)
-            (if (eq start 0) nil t)
-            nil))
-    (if (> residue start)
-        (if (eq start 0) nil t)
-        (if (eq residue 0)
-            (if (eq start 0) nil t)
-            nil))))
+  (if (eq start 0) nil
+    (if (eq direction :cw)
+      (if (< residue start) t
+        (if (eq residue 0) t nil))
+    (if (> residue start) t
+        (if (eq residue 0) t nil)))))
 
 (defun countZeroCrossings (start steps direction)
   (let ((residue (turn start steps direction))
