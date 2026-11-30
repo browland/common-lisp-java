@@ -12,3 +12,9 @@
       `(if ,(car clause)
         (progn ,@(cdr clause))
         (cond ,@(cdr clauses))))))
+
+(defmacro and (cond1 cond2)
+  `(if (eq nil ,cond1) nil ,cond2))
+
+(defmacro or (cond1 cond2)
+  `(if ,cond1 t ,cond2))

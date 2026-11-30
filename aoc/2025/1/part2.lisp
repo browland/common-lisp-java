@@ -16,15 +16,24 @@
 (defun rotations (steps)
   (floor (/ steps 100)))
 
-;; TODO implement 'and' to tidy this up
-(defun zeroCrossing (start residue direction)
+(defun zeroCrossingCW (start residue direction)
   (cond
     ((eq start 0) nil)
-    ((eq direction :cw)
-      (if (< residue start) t
-        (if (eq residue 0) t nil)))
-    (t (if (> residue start) t
-               (if (eq residue 0) t nil)))))
+    ((< residue start) t)
+    ((eq residue 0) t)
+    (t nil)))
+
+(defun zeroCrossingACW (start residue direction)
+  (cond
+    ((eq start 0) nil)
+    ((> residue start) t)
+    ((eq residue 0) t)
+    (t nil)))
+
+(defun zeroCrossing (start residue direction)
+  (cond
+    ((eq direction :cw) (zeroCrossingCW start residue direction))
+    ((eq direction :acw) (zeroCrossingACW start residue direction))))
 
 ; no let* yet, so nested lets
 (defun countZeroCrossings (start steps direction)
