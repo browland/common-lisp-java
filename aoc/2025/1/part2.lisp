@@ -18,20 +18,18 @@
 
 (defun zeroCrossingCW (start residue direction)
   (cond
-    ((eq start 0) nil)
     ((< residue start) t)
-    ((eq residue 0) t)
     (t nil)))
 
 (defun zeroCrossingACW (start residue direction)
   (cond
-    ((eq start 0) nil)
     ((> residue start) t)
-    ((eq residue 0) t)
     (t nil)))
 
 (defun zeroCrossing (start residue direction)
   (cond
+    ((eq start 0) nil)
+    ((eq residue 0) t)
     ((eq direction :cw) (zeroCrossingCW start residue direction))
     ((eq direction :acw) (zeroCrossingACW start residue direction))))
 
