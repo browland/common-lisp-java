@@ -12,17 +12,23 @@
         (mod (- startPos steps) 100)))
     newPos))
 
-;; returns 82; this is the residue
-(turn 50 68 :acw)
-
 ;; direction nor startPos matter
 (defun rotations (steps)
   (floor (/ steps 100)))
 
+; very fiddly nested 'if's until we implement 'cond'
 (defun zeroCrossing (start residue direction)
   (if (eq direction :cw)
-    (< residue start)
-    (> residue start)))
+    (if (< residue start)
+        (if (eq start 0) nil t)
+        (if (eq residue 0)
+            (if (eq start 0) nil t)
+            nil))
+    (if (> residue start)
+        (if (eq start 0) nil t)
+        (if (eq residue 0)
+            (if (eq start 0) nil t)
+            nil))))
 
 ; no let* yet, so nested lets
 (defun countZeroCrossings (start steps direction)
@@ -42,7 +48,7 @@
 (defvar *zeroes* 0)
 (defvar *pos* 50)
 
-(with-open-file (infile "/Users/ben/git/lisp/aoc/2025/1/test.txt")
+(with-open-file (infile "/Users/ben/git/lisp/aoc/2025/1/input.txt")
   (do ((line nil line) (done nil done))
     ((eq done t) *lines*)
     (setq line (read-line infile nil))
@@ -63,10 +69,8 @@
 ;(dolist (pair *operationPairs* *zeroes*)
 ;  (let ((direction (if (string= (car pair) "R") :cw :acw))
 ;        (steps (parse-integer (car (cdr pair)))))
-;    (format t "before this turn: pos: ~S, pair: ~S, direction: ~S, steps: ~S, zeroes: ~S~%" *pos* pair direction steps *zeroes*)
 ;    (incf *zeroes* (countZeroCrossings *pos* steps direction))
-;    (setq *pos* (turn *pos* steps direction))
-;    (format t "after this turn: new pos: ~S, zeroes: ~S~%" *pos* *zeroes*)))
+;    (setq *pos* (turn *pos* steps direction))))
 
 ; our version (with our own dolist)
 (dolist *operationPairs* #'(lambda (pair)
