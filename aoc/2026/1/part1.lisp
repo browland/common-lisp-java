@@ -14,16 +14,7 @@
 (defvar *reversedLines* '())
 (dolist *lines* #'(lambda (x) (setq *reversedLines* (cons x *reversedLines*))))
 
-; mapcar can't deal with lambdas yet
 (defvar *numbers* (mapcar #'parse-integer *reversedLines*))
-
-*numbers*
-
-
-#|
-(dolist *numbers* #'(lambda (num)
-  (format t "num: ~S" num)))
-|#
 
 ; a-list for number to count of occurrences
 (defvar *numberToCount* '())
@@ -32,12 +23,27 @@
   (let ((entry (assoc num *numberToCount*)))
     (cond
       ((eq nil entry)
-        (format t "entry for num ~S is nil" num)
         (let ((newEntry (cons num 1)))
           (push newEntry *numberToCount*)))
       (t
-        (format t "entry for num ~S exists: ~S" num entry)
         (let ((currCount (cdr entry)))
           (rplacd entry (+ currCount 1))))))))
 
 *numberToCount*
+
+(defvar *highestEntries* '())
+
+;; have to declare as global as lambda captures don't get updated yet!
+(defvar *highestEntry* nil)
+
+(defun highestCountEntry ()
+  (dolist *numberToCount* #'(lambda (entry)
+    (cond
+      ((eq *highestEntry* nil)
+        (format t "first time, entry: ~S" entry) (setq *highestEntry* entry))
+      ((> (cdr entry) (cdr *highestEntry*))
+        (format t "updating highest entry to: ~S" entry) (setq *highestEntry* entry))
+      (t (format t "no update"))))))
+
+(highestCountEntry)
+*highestEntry*
