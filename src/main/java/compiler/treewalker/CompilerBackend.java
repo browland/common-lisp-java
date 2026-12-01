@@ -96,6 +96,8 @@ public class CompilerBackend {
         functionsMap.put("read-line", new Function("readLine", false));
         functionsMap.put("format", new Function("format", true));
         functionsMap.put("assoc", new Function("assoc", false));
+        functionsMap.put("rplaca", new Function("rplaca", false));
+        functionsMap.put("rplacd", new Function("rplacd", false));
         functionsMap.put("funcall", new Function("funcall", true));
         functionsMap.put("subseq", new Function("subseq", true));
         functionsMap.put("string=", new Function("string=", false));

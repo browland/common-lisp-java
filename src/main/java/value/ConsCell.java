@@ -136,6 +136,10 @@ public class ConsCell implements Iterable<Value<?>> {
         this.car = car;
     }
 
+    public void setCdr(Value<?> cdr) {
+        this.cdr = cdr;
+    }
+
     public ConsCellValue wrap() {
         return new ConsCellValue(this);
     }

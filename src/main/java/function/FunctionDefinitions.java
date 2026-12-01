@@ -30,6 +30,7 @@ public class FunctionDefinitions {
         env.setFunction(Symbols.internSymbol(">"), new FunctionValue(new GreaterThan()));
         env.setFunction(Symbols.internSymbol("macroexpand-1"), new FunctionValue(new Macroexpand1()));
         env.setFunction(Symbols.internSymbol("rplaca"), new FunctionValue(new RPlaca()));
+        env.setFunction(Symbols.internSymbol("rplacd"), new FunctionValue(new RPlacd()));
         env.setFunction(Symbols.internSymbol("mapcar"), new FunctionValue(new Mapcar()));
         env.setFunction(Symbols.internSymbol("symbolp"), new FunctionValue(new Symbolp()));
         env.setFunction(Symbols.internSymbol("listp"), new FunctionValue(new Listp()));

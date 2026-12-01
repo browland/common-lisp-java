@@ -56,6 +56,8 @@ uintptr_t close(uintptr_t taggedStreamObj);
 uintptr_t readLine(uintptr_t taggedStreamObj, uintptr_t terminateResult);
 uintptr_t format(uintptr_t* args, long numArgs);
 uintptr_t assoc(uintptr_t taggedKey, uintptr_t taggedCons);
+uintptr_t rplaca(uintptr_t taggedCons, uintptr_t newCar);
+uintptr_t rplacd(uintptr_t taggedCons, uintptr_t newCdr);
 uintptr_t funcall(uintptr_t* args, long numArgs);
 uintptr_t subseq(uintptr_t* args, long numArgs);
 uintptr_t stringequal(uintptr_t taggedStr1, uintptr_t taggedStr2);
@@ -157,6 +159,16 @@ struct Function assoc_fxn = {
     (uintptr_t)&assoc
 };
 
+struct Function rplaca_fxn = {
+    "rplaca",
+    (uintptr_t)&rplaca
+};
+
+struct Function rplacd_fxn = {
+    "rplacd",
+    (uintptr_t)&rplacd
+};
+
 struct Function funcall_fxn = {
     "funcall",
     (uintptr_t)&funcall
@@ -202,6 +214,8 @@ struct SymbolEntry close_sym = {"close", (uintptr_t)NULL, (uintptr_t)&close_fxn 
 struct SymbolEntry readLine_sym = {"read-line", (uintptr_t)NULL, (uintptr_t)&readLine_fxn + TYPE_TAG_FUNCTION};
 struct SymbolEntry format_sym = {"format", (uintptr_t)NULL, (uintptr_t)&format_fxn + TYPE_TAG_FUNCTION};
 struct SymbolEntry assoc_sym = {"assoc", (uintptr_t)NULL, (uintptr_t)&assoc_fxn + TYPE_TAG_FUNCTION};
+struct SymbolEntry rplaca_sym = {"rplaca", (uintptr_t)NULL, (uintptr_t)&rplaca_fxn + TYPE_TAG_FUNCTION};
+struct SymbolEntry rplacd_sym = {"rplacd", (uintptr_t)NULL, (uintptr_t)&rplacd_fxn + TYPE_TAG_FUNCTION};
 struct SymbolEntry funcall_sym = {"funcall", (uintptr_t)NULL, (uintptr_t)&funcall_fxn + TYPE_TAG_FUNCTION};
 struct SymbolEntry subseq_sym = {"subseq", (uintptr_t)NULL, (uintptr_t)&subseq_fxn + TYPE_TAG_FUNCTION};
 struct SymbolEntry CL_737472696E673D_sym = {"string=", (uintptr_t)NULL, (uintptr_t)&stringequal_fxn + TYPE_TAG_FUNCTION};
@@ -428,11 +442,11 @@ void typecheck_function(uintptr_t val) {
     }
 }
 
-void typecheck_cons(uintptr_t val) {
+void typecheck_cons(uintptr_t val, char *callingFunction) {
     RUNTIME_TYPE type = determineType(val);
 
     if (type != TYPE_CONS) {
-        printf("Type error; expect cons for value %s\n", printValue(val, false));
+        printf("%s: Type error; expect cons for value %s\n", callingFunction, printValue(val, false));
         exit(-1);
     }
 }
@@ -695,7 +709,7 @@ uintptr_t list(uintptr_t *args, long numArgs) {
 }
 
 uintptr_t car(uintptr_t taggedCons) {
-    typecheck_cons(taggedCons);
+    typecheck_cons(taggedCons, "car");
     void* untaggedConsPtr = (void*)untag_ptr(taggedCons);
     struct ConsCell *cons = (struct ConsCell*)untaggedConsPtr;
 
@@ -703,7 +717,7 @@ uintptr_t car(uintptr_t taggedCons) {
 }
 
 uintptr_t cdr(uintptr_t taggedCons) {
-    typecheck_cons(taggedCons);
+    typecheck_cons(taggedCons, "cdr");
     void* untaggedConsPtr = (void*)untag_ptr(taggedCons);
     struct ConsCell *cons = (struct ConsCell*)untaggedConsPtr;
 
@@ -715,7 +729,7 @@ typedef uintptr_t (*FuncType)(uintptr_t);
 
 uintptr_t mapcar(uintptr_t taggedFunctionObj, uintptr_t taggedCons) {
     typecheck_function(taggedFunctionObj);
-    typecheck_cons(taggedCons);
+    typecheck_cons(taggedCons, "mapcar");
 
     void* untaggedConsPtr = (void*)untag_ptr(taggedCons);
     struct ConsCell *cons = (struct ConsCell*)untaggedConsPtr;
@@ -799,7 +813,7 @@ uintptr_t oneplus(uintptr_t val) {
     return long_to_tagged_ptr(rawResult);
 }
 
-uintptr_t eq(uintptr_t val1, uintptr_t val2) {
+bool taggedValuesEqual(uintptr_t val1, uintptr_t val2) {
     // For numeric types we compare the underlying value of the numeric value
 
     RUNTIME_TYPE type1 = determineType(val1);
@@ -819,12 +833,7 @@ uintptr_t eq(uintptr_t val1, uintptr_t val2) {
             long *longPtr1 = (long*)obj1Ptr->rawPtr;
             long *longPtr2 = (long*)obj2Ptr->rawPtr;
 
-            if (*longPtr1 == *longPtr2) {
-                return t_sym.variableSlot;
-            }
-            else {
-                return nil_sym.variableSlot;
-            }
+            return *longPtr1 == *longPtr2;
         }
         else {
             printf("eq(): unsupported obj type: %ld\n", obj1Ptr->type);
@@ -833,12 +842,16 @@ uintptr_t eq(uintptr_t val1, uintptr_t val2) {
     }
     else {
         // For now just comparing equality
-        if (val1 == val2) {
-            return t_sym.variableSlot;
-        }
-        else {
-            return nil_sym.variableSlot;
-        }
+        return val1 == val2;
+    }
+}
+
+uintptr_t eq(uintptr_t val1, uintptr_t val2) {
+    if (taggedValuesEqual(val1, val2)) {
+        return t_sym.variableSlot;
+    }
+    else {
+        return nil_sym.variableSlot;
     }
 }
 
@@ -1052,7 +1065,7 @@ uintptr_t assoc(uintptr_t taggedKey, uintptr_t taggedCons) {
         exit(-1);
     }
 
-    typecheck_cons(taggedCons);
+    typecheck_cons(taggedCons, "assoc");
 
     void* untaggedConsPtr = (void*)untag_ptr(taggedCons);
     struct ConsCell *cons = (struct ConsCell*)untaggedConsPtr;
@@ -1064,6 +1077,12 @@ uintptr_t assoc(uintptr_t taggedKey, uintptr_t taggedCons) {
     for (int i=0; i<10; i++) {
         car = cons->car;
         RUNTIME_TYPE carType = determineType(car);
+
+        // This will possibly bite us, but deal with empty lists by returning nil if the car is nil.
+        if (car == nil_sym.variableSlot) {
+            return nil_sym.variableSlot;
+        }
+
         if (carType != TYPE_CONS) {
             printf("assoc: element is not a list: 0x%lx\n", car);
             exit(-1);
@@ -1072,8 +1091,7 @@ uintptr_t assoc(uintptr_t taggedKey, uintptr_t taggedCons) {
         void* untaggedInnerConsPtr = (void*)untag_ptr(car);
         struct ConsCell *innerCons = (struct ConsCell*)untaggedInnerConsPtr;
         uintptr_t innerCar = innerCons->car;
-        if (taggedKey == innerCar) {
-            // TODO check if safe to return a direct pointer to the inner list, should be ok as immutable?
+        if (taggedValuesEqual(taggedKey, innerCar)) {
             return car;
         }
 
@@ -1105,6 +1123,40 @@ uintptr_t assoc(uintptr_t taggedKey, uintptr_t taggedCons) {
     }
 
     return nil_sym.variableSlot;
+}
+
+uintptr_t rplaca(uintptr_t taggedCons, uintptr_t newCar) {
+    RUNTIME_TYPE newCarType = determineType(newCar);
+    if (newCarType == TYPE_UNKNOWN) {
+        printf("rplaca: Unknown value type in: 0x%lx\n", newCar);
+        exit(-1);
+    }
+
+    typecheck_cons(taggedCons, "rplaca");
+
+    void* untaggedConsPtr = (void*)untag_ptr(taggedCons);
+    struct ConsCell *cons = (struct ConsCell*)untaggedConsPtr;
+
+    cons->car = newCar;
+
+    return taggedCons;
+}
+
+uintptr_t rplacd(uintptr_t taggedCons, uintptr_t newCdr) {
+    RUNTIME_TYPE newCdrType = determineType(newCdr);
+    if (newCdrType == TYPE_UNKNOWN) {
+        printf("rplaca: Unknown value type in: 0x%lx\n", newCdr);
+        exit(-1);
+    }
+
+    typecheck_cons(taggedCons, "rplacd");
+
+    void* untaggedConsPtr = (void*)untag_ptr(taggedCons);
+    struct ConsCell *cons = (struct ConsCell*)untaggedConsPtr;
+
+    cons->cdr = newCdr;
+
+    return taggedCons;
 }
 
 // TODO this asm block is AI-generated, spend time understanding it

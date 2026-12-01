@@ -218,6 +218,32 @@ class CompilerSpec extends Specification {
         "(cons 1 '())"                                            || "(1 . nil)"
     }
 
+    def "rplaca tests"() {
+        when:
+        compile(program)
+
+        then:
+        run() ==  expectedResult
+
+        where:
+        program                                            || expectedResult
+        "(defvar *x* '(1 2 3)) (rplaca *x* 2) (car *x*)"   || "2"
+        "(defvar *x* '(1 2 3)) (rplaca *x* 2) *x*"         || "(2 . (2 . (3 . nil)))"
+    }
+
+    def "rplacd tests"() {
+        when:
+        compile(program)
+
+        then:
+        run() ==  expectedResult
+
+        where:
+        program                                             || expectedResult
+        "(defvar *x* (cons 1 2)) (rplacd *x* 1) (cdr *x*)"  || "1"
+        "(defvar *x* (cons 1 2)) (rplacd *x* 1) *x*"        || "(1 . 1)"
+    }
+
     def "assoc tests"() {
         when:
         compile(program)
@@ -228,9 +254,11 @@ class CompilerSpec extends Specification {
         where:
         program                                                   || expectedResult
         "(assoc :foo '((:foo 1) (:bar 2)))"                       || "(:foo . (1 . nil))"
+        "(assoc 1 '((1 1) (2 2)))"                                || "(1 . (1 . nil))"
         "(assoc :bar '((:foo 1) (:bar 2)))"                       || "(:bar . (2 . nil))"
         "(assoc :baz '((:foo 1) (:bar 2)))"                       || "nil"
         "(defvar *x* '((:foo 1) (:bar 2))) (assoc :foo *x*)"      || "(:foo . (1 . nil))"
+        "(assoc 1 '())"                                           || "nil"
     }
 
     def "lambda tests"() {

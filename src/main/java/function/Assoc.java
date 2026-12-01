@@ -2,7 +2,10 @@ package function;
 
 import evaluator.env.Environment;
 import exception.EvaluationException;
-import value.*;
+import value.ConsCell;
+import value.ConsCellValue;
+import value.SymbolValue;
+import value.Value;
 
 import java.util.List;
 
@@ -12,39 +15,30 @@ public class Assoc implements Function {
         // arg 1 is the symbol value for the item being looked up
         Value<?> argValue = operands.getFirst();
 
-        // todo hack in a StringValue read from console into a SymbolValue :-/
-//        if(symbolArg instanceof StringValue stringArg) {
-//            String value = stringArg.getValue();
-//            Symbol fakedSymbol = Symbols.internSymbol(value);
-//            symbolArg = new SymbolValue(fakedSymbol);
-//        }
+        Value<?> consArg = operands.get(1);
+        if (consArg instanceof ConsCellValue consCellValue) {
+            return getMatchingConsCellOrNil(consCellValue, argValue);
+        } else if (consArg instanceof SymbolValue symbolValue) {
+            Value<?> possibleEvaldConsValue = environment.getVariable(symbolValue.getValue()).orElseThrow(() -> new EvaluationException("assoc: Could not resolve symbol for cons"));
+            if (possibleEvaldConsValue instanceof ConsCellValue evaldConsCellValue) {
+                return getMatchingConsCellOrNil(evaldConsCellValue, argValue);
+            }
+        } else {
+            throw new EvaluationException("assoc: expect cons value for second arg");
+        }
+        return Value.nil();
+    }
 
-//        if(symbolArg instanceof SymbolValue symbolValue) {
-//            Symbol symbol = symbolValue.getValue();
-
-            // todo nasty nesting here
-            Value<?> consArg = operands.get(1);
-            if(consArg instanceof ConsCellValue consCellValue) {
-                ConsCell consCell = consCellValue.getValue();
-                for(Value<?> pairValue : consCell) {
-                    if(pairValue instanceof ConsCellValue pairConsCellValue) {
-                        Value<?> carValue = pairConsCellValue.getValue().car();
-                        if(carValue.equals(argValue)) {
-                            return pairValue;
-                        }
-                    }
-                    else {
-                        throw new EvaluationException("assoc: expect cons values in supplied cons");
-                    }
+    private static Value<?> getMatchingConsCellOrNil(ConsCellValue consCellValue, Value<?> argValue) {
+        ConsCell consCell = consCellValue.getValue();
+        for (Value<?> pairValue : consCell) {
+            if (pairValue instanceof ConsCellValue pairConsCellValue) {
+                Value<?> carValue = pairConsCellValue.getValue().car();
+                if (carValue.equals(argValue)) {
+                    return pairValue;
                 }
             }
-            else {
-                throw new EvaluationException("assoc: expect cons value for second arg");
-            }
-//        }
-//        else {
-//            throw new EvaluationException("assoc: expect quoted symbol for first arg");
-//        }
+        }
         return Value.nil();
     }
 }
