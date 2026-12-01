@@ -147,6 +147,7 @@ problems, e.g. Advent of Code.
 This is all implemented from the ground up, so this project is not based on LLVM for example.
 
 Current Issues:
+
 0. captured variables are not being updated within closures as there's a copy of the captures in the closure stack; need to 
    copy them back to the outer stack frame
 1. Let bindings can shadow free variables
