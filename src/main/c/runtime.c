@@ -1070,11 +1070,9 @@ uintptr_t assoc(uintptr_t taggedKey, uintptr_t taggedCons) {
     void* untaggedConsPtr = (void*)untag_ptr(taggedCons);
     struct ConsCell *cons = (struct ConsCell*)untaggedConsPtr;
 
-    uintptr_t car;
+    uintptr_t car = cons->car;
 
-    // TODO assuming no more than a 10 element cons list!  Could add the length to the ConsCell struct.
-    // Each element is itself a 2-element list and we check the first element of each one for a match to taggedKey.
-    for (int i=0; i<10; i++) {
+    while (car != nil_sym.variableSlot) {
         car = cons->car;
         RUNTIME_TYPE carType = determineType(car);
 

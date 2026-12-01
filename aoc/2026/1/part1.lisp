@@ -5,7 +5,7 @@
             ,@forms
             (close ,sref_var)))
 
-(with-open-file (infile "/Users/ben/git/lisp/aoc/2026/1/test.txt")
+(with-open-file (infile "/Users/ben/git/lisp/aoc/2026/1/input.txt")
   (do ((line nil line) (done nil done))
     ((eq done t) *lines*)
     (setq line (read-line infile nil))
@@ -18,6 +18,7 @@
 
 ; a-list for number to count of occurrences
 (defvar *numberToCount* '())
+(defvar loopCount 0)
 
 (dolist *numbers* #'(lambda (num)
   (let ((entry (assoc num *numberToCount*)))
@@ -27,9 +28,8 @@
           (push newEntry *numberToCount*)))
       (t
         (let ((currCount (cdr entry)))
-          (rplacd entry (+ currCount 1))))))))
-
-*numberToCount*
+          (rplacd entry (+ currCount 1))
+          (format t "after updating entry ~S" entry)))))))
 
 ;; have to declare as global as lambda captures don't get updated yet!
 (defvar *highestEntry* nil)
@@ -44,7 +44,9 @@
         (format t "first time, entry: ~S" entry) (setq *highestEntry* entry))
       ((> (cdr entry) (cdr *highestEntry*))
         (format t "updating highest entry to: ~S" entry) (setq *highestEntry* entry))
-      (t (format t "no update"))))))
+      (t)))))
+
+; Yes this approach is bad ... we need to add sorting and removal functions, but for now this works.
 
 (highestCountEntry)
 *highestEntry*
@@ -64,3 +66,7 @@
 *highestEntry*
 (push *highestEntry* *highestEntries*)
 *highestEntries*
+
+; Numbers with highest entries, with counts:
+; (we also still need to implement multiply function)
+; ((839 . 6) . ((133 . 6) . ((596 . 7) . nil)))
