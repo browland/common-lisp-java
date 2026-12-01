@@ -31,14 +31,15 @@
 
 *numberToCount*
 
-(defvar *highestEntries* '())
-
 ;; have to declare as global as lambda captures don't get updated yet!
 (defvar *highestEntry* nil)
+(defvar *highestEntries* '())
 
 (defun highestCountEntry ()
   (dolist *numberToCount* #'(lambda (entry)
     (cond
+      ((eq entry (assoc (car entry) *highestEntries*))
+        (format t "Skipping entry ~S as it was already the highest before" entry))
       ((eq *highestEntry* nil)
         (format t "first time, entry: ~S" entry) (setq *highestEntry* entry))
       ((> (cdr entry) (cdr *highestEntry*))
@@ -47,3 +48,19 @@
 
 (highestCountEntry)
 *highestEntry*
+(push *highestEntry* *highestEntries*)
+*highestEntries*
+
+(setq *highestEntry* nil)
+
+(highestCountEntry)
+*highestEntry*
+(push *highestEntry* *highestEntries*)
+*highestEntries*
+
+(setq *highestEntry* nil)
+
+(highestCountEntry)
+*highestEntry*
+(push *highestEntry* *highestEntries*)
+*highestEntries*
