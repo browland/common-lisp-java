@@ -122,6 +122,9 @@ public class TreeWalker {
         else if (typedAtom instanceof StringAtom stringAtom) {
             backend.handleStringLiteral(stringAtom);
         }
+        else if (typedAtom instanceof CharAtom charAtom) {
+            backend.handleCharLiteral(charAtom);
+        }
         else {
             throw new UnsupportedOperationException("unsupported to eval other types of atoms");
 

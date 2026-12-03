@@ -575,6 +575,18 @@ class CompilerSpec extends Specification {
         "(if t (progn (+ 1 1) (+ 1 2)) nil)"                  || "3"
     }
 
+    def "char test"() {
+        when:
+        compile(program)
+
+        then:
+        run() == expectedResult
+
+        where:
+        program                          || expectedResult
+        "#\\a"                           || "#\\a"
+    }
+
     def compile(String program) {
         Compiler compiler = new Compiler(false)
         compiler.compile(program)

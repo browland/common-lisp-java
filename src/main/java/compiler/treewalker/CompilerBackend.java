@@ -681,4 +681,11 @@ public class CompilerBackend {
     public Set<String> getMacroNames() {
         return declaredMacroNames;
     }
+
+    public void handleCharLiteral(CharAtom charAtom) {
+        System.out.printf("Storing char literal operand %c to register 0\n", charAtom.getValue());
+
+        asmGenerator.writeIntToRegister(0, charAtom.getValue());
+        asmGenerator.callFunction("_mk_char");
+    }
 }

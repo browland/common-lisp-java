@@ -411,6 +411,12 @@ void printResult(uintptr_t result) {
             long *longPtr = (long*)objectPtr->rawPtr;
             printf("%ld\n", *(longPtr));
         }
+        else if (objectPtr->type == OBJ_TYPE_CHAR) {
+            char *charPtr = (char*)objectPtr->rawPtr;
+            char *printReprHeap = strdup("#\\c");
+            printReprHeap[2] = *charPtr;
+            printf("%s\n", printReprHeap);
+        }
         else {
             printf("printResult: unknown object type: %ld\n", objectPtr->type);
             exit(-1);
@@ -1435,6 +1441,30 @@ uintptr_t mk_float(long floatValAsLong) {
     void *objPtr = malloc(sizeof(struct Object));
     if (objPtr == NULL) {
         printf("Could not allocate memory for floating-point object\n");
+        exit(-1);
+    }
+
+    memcpy(objPtr, &obj, sizeof(struct Object));
+
+    uintptr_t objVal = (uintptr_t)objPtr;
+    objVal = objVal | TYPE_TAG_OBJ;
+    return objVal;
+}
+
+uintptr_t mk_char(char charValue) {
+    char *charPtr = malloc(sizeof(char));
+    if (charPtr == NULL) {
+        printf("Could not allocate memory for char value\n");
+        exit(-1);
+    }
+
+    memcpy(charPtr, &charValue, sizeof(char));
+
+    // TODO val of the object should be flexible so it can just be the double itself
+    struct Object obj = {OBJ_TYPE_CHAR, charPtr};
+    void *objPtr = malloc(sizeof(struct Object));
+    if (objPtr == NULL) {
+        printf("Could not allocate memory for char object\n");
         exit(-1);
     }
 

@@ -112,7 +112,10 @@ public class AsmGenerator {
     mov x%d, #%d          ;; move operand (long) to provided register
   """.formatted(regNum, longVal));
         }
+    }
 
+    public void writeIntToRegister(int regNum, int intVal) {
+        context.write("mov w%d, %d".formatted(regNum, intVal));
     }
 
     public void storeResultToStack(int operandNum) {

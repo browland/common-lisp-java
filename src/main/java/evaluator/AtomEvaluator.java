@@ -22,6 +22,13 @@ public class AtomEvaluator {
             String stringWithoutQuotes = atomStringValue.substring(1, atomStringValue.length()-1);
             return new StringValue(stringWithoutQuotes);
         }
+        else if(atomStringValue.startsWith("#\\")) {
+            if (atomStringValue.length() != 3) {
+                throw new EvaluationException("Character literal too long: " + atomStringValue);
+            }
+
+            return new CharValue(atomStringValue.charAt(2));
+        }
         else {
             // could be in the environment; otherwise fall back to int
             Symbol symbol = Symbols.internSymbol(atomStringValue);
