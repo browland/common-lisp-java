@@ -220,6 +220,9 @@ class CompilerSpec extends Specification {
         "(and t t nil)"             || "nil"
         "(and nil t t)"             || "nil"
         "(and t t t)"               || "t"
+        "(and (eq 1 1) (eq 2 2))"   || "t"
+        "(and (eq 1 2) (eq 2 2))"   || "nil"
+        "(and (eq 1 1) (eq 1 2))"   || "nil"
     }
 
     // This previous version of tests below is causing a bug where we try to find the 'quote' symbol at runtime, but
@@ -245,6 +248,10 @@ class CompilerSpec extends Specification {
         "(or t t nil)"             || "t"
         "(or nil t t)"             || "t"
         "(or t t t)"               || "t"
+        "(or (eq 1 1) (eq 1 2))"   || "t"
+        "(or (eq 1 2) (eq 1 1))"   || "t"
+        "(or (eq 1 1) (eq 2 2))"   || "t"
+        "(or (eq 1 2) (eq 1 3))"   || "nil"
     }
 
     def "cons and list tests"() {
@@ -644,6 +651,7 @@ class CompilerSpec extends Specification {
         where:
         program                          || expectedResult
         "#\\a"                           || "#\\a"
+        "#\\#"                           || "#\\#"
     }
 
     def compile(String program, boolean loadScripts) {

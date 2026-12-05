@@ -1,16 +1,18 @@
 ;; Conditionals which need loop macros to already exist.
 
-(defmacro and (&rest bools)
-  `(do ((others (cdr ',bools) (cdr others))
-        (curr (car ',bools) (car others)))
-    ((cond
-      ((not curr) t)
-      ((eq others nil) t)) curr)))
+;; e.g. and expanded form for (and (eq 1 1) (eq 2 2)):
+(cond
+  ((not (eq 1 1)) nil)
+   ((not (eq 2 2)) nil)
+   (t t))
 
-(defmacro or (&rest bools)
-  `(do ((others (cdr ',bools) (cdr others))
-        (curr (car ',bools) (car others)))
-    ((cond
-      (curr t)
-      ((eq others nil) t)) curr)))
+
+(defmacro and (&rest boolExps)
+  `(cond ,@(mapcar (lambda (clause)
+    `((not ,clause) nil)) boolExps) (t t)))
+
+(defmacro or (&rest boolExps)
+  `(cond ,@(mapcar (lambda (clause)
+    `(,clause t)) boolExps) (t nil)))
+
 
