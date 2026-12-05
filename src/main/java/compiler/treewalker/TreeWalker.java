@@ -207,39 +207,45 @@ public class TreeWalker {
         for (Node childNode : rlist.nodes()) {
             if (childNode instanceof Atom atom) {
                 TypedAtom<?> typedAtom = TypedAtom.fromAtom(atom);
-                if (typedAtom instanceof  IntAtom intAtom) {
-                    backend.handleIntOperand(intAtom);
-                    backend.storeResultToStack(slot);
-                    slot++;
-                }
-                else if (typedAtom instanceof  FloatAtom floatAtom) {
-                    backend.handleFloatOperand(floatAtom);
-                    backend.storeResultToStack(slot);
-                    slot++;
-                }
-                else if (typedAtom instanceof SymbolAtom symbolAtom) {
-                    if (slot == 0) {
-                        // operator position; look up symbol from function namespace.  This will return a function ptr.
-                        // we'll then write the function pointer after the operands (stackSlot was already post-incremented on last operand)
-                        backend.handleSymbolOperand(functionToCall.getSymbolStringName(), Namespace.FUNCTION);
-                        backend.untagAndAccessFunctionPointer();
-                        backend.storeResultToStack(slot++);
+                switch (typedAtom) {
+                    case IntAtom intAtom -> {
+                        backend.handleIntOperand(intAtom);
+                        backend.storeResultToStack(slot);
+                        slot++;
                     }
-                    else {
-                        String symbol = symbolAtom.getValue();
-                        // If this is a keyword then record in symbol table if not already there
-                        if (symbol.startsWith(":")) {
-                            backend.initialiseSymbol(symbol, true);
-                        }
+                    case FloatAtom floatAtom -> {
+                        backend.handleFloatOperand(floatAtom);
+                        backend.storeResultToStack(slot);
+                        slot++;
+                    }
+                    case SymbolAtom symbolAtom -> {
+                        if (slot == 0) {
+                            // operator position; look up symbol from function namespace.  This will return a function ptr.
+                            // we'll then write the function pointer after the operands (stackSlot was already post-incremented on last operand)
+                            backend.handleSymbolOperand(functionToCall.getSymbolStringName(), Namespace.FUNCTION);
+                            backend.untagAndAccessFunctionPointer();
+                            backend.storeResultToStack(slot++);
+                        } else {
+                            String symbol = symbolAtom.getValue();
+                            // If this is a keyword then record in symbol table if not already there
+                            if (symbol.startsWith(":")) {
+                                backend.initialiseSymbol(symbol, true);
+                            }
 
-                        // Look up symbol value from variable namespace - the result of evaluating the symbol atom.
-                        backend.handleSymbolOperand(symbol, Namespace.VARIABLE);
+                            // Look up symbol value from variable namespace - the result of evaluating the symbol atom.
+                            backend.handleSymbolOperand(symbol, Namespace.VARIABLE);
+                            backend.storeResultToStack(slot++);
+                        }
+                    }
+                    case StringAtom stringAtom -> {
+                        backend.handleStringLiteral(stringAtom);
                         backend.storeResultToStack(slot++);
                     }
-                }
-                else if (typedAtom instanceof StringAtom stringAtom) {
-                    backend.handleStringLiteral(stringAtom);
-                    backend.storeResultToStack(slot++);
+                    case CharAtom charAtom -> {
+                        backend.handleCharLiteral(charAtom);
+                        backend.storeResultToStack(slot++);
+                    }
+                    default -> throw new IllegalStateException("Unexpected value: " + typedAtom);
                 }
             }
             else if (childNode instanceof RList innerRList) {

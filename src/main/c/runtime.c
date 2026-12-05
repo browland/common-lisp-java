@@ -295,6 +295,18 @@ uintptr_t untag_ptr(uintptr_t taggedPtr) {
 // forward declaration needed for printValue()
 char *get_closure_debugString(uintptr_t taggedClosurePtr);
 
+struct Object *tagged_ptr_to_obj(uintptr_t taggedPtr) {
+    uintptr_t untaggedPtr = untag_ptr(taggedPtr);
+    return (struct Object*)untaggedPtr;
+}
+
+char *objStr(uintptr_t taggedObj) {
+    struct Object *obj = tagged_ptr_to_obj(taggedObj);
+    char *buff = malloc(255);
+    sprintf(buff, "Object: type: %ld, raw ptr: %zu\n", obj->type, obj->rawPtr);
+    return buff;
+}
+
 char *printValue(uintptr_t taggedValue, bool useQuotes) {
     long tagMask = 0x7;
     long tag = taggedValue & tagMask;
@@ -366,6 +378,10 @@ char *printValue(uintptr_t taggedValue, bool useQuotes) {
         else if (objectPtr->type == OBJ_TYPE_LONG) {
             long *longPtr = (long*)objectPtr->rawPtr;
             sprintf(resultStr, "%ld", *(longPtr));
+        }
+        else if (objectPtr->type == OBJ_TYPE_CHAR) {
+            char *charPtr = (char*)objectPtr->rawPtr;
+            sprintf(resultStr, "#\\%c", *(charPtr));
         }
         else {
             printf("printResult: unknown object type: %ld\n", objectPtr->type);
@@ -870,7 +886,7 @@ bool taggedValuesEqual(uintptr_t val1, uintptr_t val2) {
         struct Object *obj2Ptr = (struct Object*)untag_ptr(val2);
 
         if (obj1Ptr->type != obj2Ptr->type) {
-            printf("eq(): operands were not the same object type: %s, %s\n", printValue(val1, true), printValue(val2, true));
+            printf("eq(): operands were not the same object type - types were: %ld, %ld, values were: %s, %s\n", obj1Ptr->type, obj2Ptr->type, printValue(val1, true), printValue(val2, true));
             exit(-1);
         }
 
@@ -880,6 +896,12 @@ bool taggedValuesEqual(uintptr_t val1, uintptr_t val2) {
             long *longPtr2 = (long*)obj2Ptr->rawPtr;
 
             return *longPtr1 == *longPtr2;
+        }
+        else if (obj1Ptr->type == OBJ_TYPE_CHAR) {
+            char *charPtr1 = (char*)obj1Ptr->rawPtr;
+            char *charPtr2 = (char*)obj2Ptr->rawPtr;
+
+            return *charPtr1 == *charPtr2;
         }
         else {
             printf("eq(): unsupported obj type: %ld\n", obj1Ptr->type);
@@ -893,6 +915,7 @@ bool taggedValuesEqual(uintptr_t val1, uintptr_t val2) {
 }
 
 uintptr_t eq(uintptr_t val1, uintptr_t val2) {
+    //printf("eq: val1: %s, val2: %s\n", objStr(val1), objStr(val2));
     if (taggedValuesEqual(val1, val2)) {
         return t_sym.variableSlot;
     }
@@ -1531,7 +1554,9 @@ uintptr_t charAt(uintptr_t taggedStringPtr, uintptr_t taggedIndex) {
     }
 
     char c = str[index];
-    return mk_char(c);
+    uintptr_t retVal = mk_char(c);
+    //printf("charAt ret val: %s\n", objStr(retVal));
+    return retVal;
 }
 
 uintptr_t strLen(uintptr_t taggedStringPtr) {

@@ -649,9 +649,10 @@ class CompilerSpec extends Specification {
         run() == expectedResult
 
         where:
-        program                          || expectedResult
-        "#\\a"                           || "#\\a"
-        "#\\#"                           || "#\\#"
+        program                                || expectedResult
+        "#\\a"                                 || "#\\a"
+        "#\\#"                                 || "#\\#"
+        "(let ((test1 #\\c)) (eq test1 #\\c))" || "t"
     }
 
     def compile(String program, boolean loadScripts) {

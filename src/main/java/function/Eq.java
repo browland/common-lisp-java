@@ -20,23 +20,47 @@ public class Eq implements Function {
             return new SymbolValue(Symbols.nil());
         }
 
-        if (operand1 instanceof SymbolValue && operand2 instanceof SymbolValue) {
-            Symbol sym1 = ((SymbolValue)operand1).getValue();
-            Symbol sym2 = ((SymbolValue)operand2).getValue();
+        return switch (operand1) {
+            case SymbolValue symbolValue ->
+                    symbolsEqual(operand1, operand2) ? new SymbolValue(Symbols.t()) : new SymbolValue(Symbols.nil());
+            case IntegerValue integerValue ->
+                    intsEqual(operand1, operand2) ? new SymbolValue(Symbols.t()) : new SymbolValue(Symbols.nil());
+            case ConsCellValue consCellValue ->
+                    consCellsEqual(operand1, operand2) ? new SymbolValue(Symbols.t()) : new SymbolValue(Symbols.nil());
+            case CharValue charValue ->
+                    charsEqual(operand1, operand2) ? new SymbolValue(Symbols.t()) : new SymbolValue(Symbols.nil());
+            default -> throw new IllegalArgumentException("eq not fully implemented");
+        };
+    }
 
-            return sym1.equals(sym2) ? new SymbolValue(Symbols.t())
-                    : new SymbolValue(Symbols.nil());
-        }
-        else if (operand1 instanceof IntegerValue && operand2 instanceof IntegerValue) {
-            int int1 = ((IntegerValue)operand1).getValue();
-            int int2 = ((IntegerValue)operand2).getValue();
+    private boolean symbolsEqual(Value<?> value1, Value<?> value2) {
+        SymbolValue symbolValue1 = SymbolValue.expectSymbolValue(value1, "eq");
+        SymbolValue symbolValue2 = SymbolValue.expectSymbolValue(value2, "eq");
 
-            return int1 == int2 ? new SymbolValue(Symbols.t())
-                    : new SymbolValue(Symbols.nil());
-        }
-        else if (operand1 instanceof ConsCellValue consValue1 && operand2 instanceof ConsCellValue consValue2) {
-            return consValue1.equals(consValue2) ? new SymbolValue(Symbols.t()) : new SymbolValue(Symbols.nil());
-        }
-        throw new IllegalArgumentException("eq not fully implemented");
+        Symbol sym1 = symbolValue1.getValue();
+        Symbol sym2 = symbolValue2.getValue();
+
+        return sym1.equals(sym2);
+    }
+
+    private boolean intsEqual(Value<?> value1, Value<?> value2) {
+        IntegerValue integerValue1 = IntegerValue.expectIntegerValue(value1, "eq");
+        IntegerValue integerValue2 = IntegerValue.expectIntegerValue(value2, "eq");
+
+        return integerValue1.getValue().equals(integerValue2.getValue());
+    }
+
+    private boolean consCellsEqual(Value<?> value1, Value<?> value2) {
+        ConsCellValue consCellValue1 = ConsCellValue.expectConsCellValue(value1, "eq");
+        ConsCellValue consCellValue2 = ConsCellValue.expectConsCellValue(value2, "eq");
+
+        return consCellValue1.equals(consCellValue2);
+    }
+
+    private boolean charsEqual(Value<?> value1, Value<?> value2) {
+        CharValue charValue1 = CharValue.expectCharValue(value1, "eq");
+        CharValue charValue2 = CharValue.expectCharValue(value2, "eq");
+
+        return charValue1.getValue().equals(charValue2.getValue());
     }
 }
