@@ -271,6 +271,10 @@ class CompilerSpec extends Specification {
         "'((:foo 1) (:bar 2))"                                    || "((:foo . (1 . nil)) . ((:bar . (2 . nil)) . nil))"
         "'()"                                                     || "(nil . nil)"
         "(cons 1 '())"                                            || "(1 . nil)"
+        "(nth 0 '(1 2 3))"                                        || "1"
+        "(nth 1 '(1 2 3))"                                        || "2"
+        "(nth 2 '(1 2 3))"                                        || "3"
+        "(nth 3 '(1 2 3))"                                        || "nil"
     }
 
     def "rplaca tests"() {

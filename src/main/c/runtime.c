@@ -65,6 +65,7 @@ uintptr_t parseInteger(uintptr_t taggedStr);
 uintptr_t charAt(uintptr_t taggedStr, uintptr_t taggedIndex);
 uintptr_t strLen(uintptr_t taggedStr);
 uintptr_t not(uintptr_t taggedSymbol);
+uintptr_t nth(uintptr_t taggedIndex, uintptr_t taggedCons);
 
 // Function objects
 struct Function add_fxn = {
@@ -207,6 +208,11 @@ struct Function not_fxn = {
     (uintptr_t)&not
 };
 
+struct Function nth_fxn = {
+    "nth",
+    (uintptr_t)&nth
+};
+
 // Populate symbol table with symbol values
 struct SymbolEntry t_sym = {"t", (uintptr_t)&t_sym, (uintptr_t)NULL};
 struct SymbolEntry nil_sym = {"nil", (uintptr_t)&nil_sym, (uintptr_t)NULL};
@@ -241,6 +247,7 @@ struct SymbolEntry CL_70617273652D696E7465676572_sym = {"parse-integer", (uintpt
 struct SymbolEntry CL_25636861722D6174_sym = {"%char-at", (uintptr_t)NULL, (uintptr_t)&charAt_fxn + TYPE_TAG_FUNCTION};
 struct SymbolEntry CL_257374722D6C656E_sym = {"%str-len", (uintptr_t)NULL, (uintptr_t)&strLen_fxn + TYPE_TAG_FUNCTION};
 struct SymbolEntry not_sym = {"not", (uintptr_t)NULL, (uintptr_t)&not_fxn + TYPE_TAG_FUNCTION};
+struct SymbolEntry nth_sym = {"nth", (uintptr_t)NULL, (uintptr_t)&nth_fxn + TYPE_TAG_FUNCTION};
 
 void tag_symbol_val(struct SymbolEntry *symbolEntry) {
     // Check for alignment issues before tagging our static values
@@ -515,6 +522,13 @@ double tagged_ptr_to_double(uintptr_t val) {
 char *tagged_ptr_to_string(uintptr_t taggedStringPtr) {
     typecheck_string(taggedStringPtr);
     return (char*)(taggedStringPtr & 0xFFFFFFFFFFFFFFF8);
+}
+
+struct ConsCell *tagged_ptr_to_cons(uintptr_t taggedCons, char *callingFunction) {
+    typecheck_cons(taggedCons, callingFunction);
+
+    void* untaggedConsPtr = (void*)untag_ptr(taggedCons);
+    return (struct ConsCell*)untaggedConsPtr;
 }
 
 double determineObjectType(uintptr_t val) {
@@ -1534,4 +1548,38 @@ uintptr_t not(uintptr_t taggedSymPtr) {
     else {
         return t_sym.variableSlot;
     }
+}
+uintptr_t nth(uintptr_t taggedIndex, uintptr_t taggedCons) {
+    long index = tagged_ptr_to_long(taggedIndex);
+    struct ConsCell *consCell = tagged_ptr_to_cons(taggedCons, "nth");
+
+    // Loop over all elements
+    for (int i=0; i<index; i++) {
+        uintptr_t cdr = consCell->cdr;
+        RUNTIME_TYPE cdrType = determineType(cdr);
+        if (cdrType == TYPE_CONS) {
+            void *cdrPtr = (void*)(untag_ptr(cdr));
+            consCell = (struct ConsCell*)cdrPtr;
+            // Next loop for next cons cell
+            continue;
+        }
+        // Otherwise must be nil at end of list
+        else if(cdrType == TYPE_SYMBOL) {
+            void *cdrPtr = (void*)(untag_ptr(cdr));
+            struct SymbolEntry *symbolEntry = (struct SymbolEntry*)cdrPtr;
+            if (symbolEntry->variableSlot == nil_sym.variableSlot) {
+                // return nil because we reached the end of the list before reaching the index
+                return nil_sym.variableSlot;
+            }
+
+            printf("nth: cdr is a symbol but not nil: 0x%lx\n", cdr);
+            exit(-1);
+        }
+        else {
+            printf("nth: cdr is not nil or a list: 0x%lx\n", cdr);
+            exit(-1);
+        }
+    }
+
+    return consCell->car;
 }

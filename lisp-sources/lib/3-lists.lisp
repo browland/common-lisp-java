@@ -44,14 +44,6 @@
                     (go start)))))
 
 
-(defun nth (n the-list)
-  (let ((result nil)
-        (count 0))
-    (dolist the-list #'(lambda (item) 
-                         (if (eq count n) (setq result item)) 
-                         (incf count)))
-    result))
-
 (defmacro do (var-decls end-test-and-result &rest body-forms)
   (let* ((var-decls-only (mapcar #'(lambda (v) `(,(car v) ,(cadr v))) var-decls))
          (end-test-form (car end-test-and-result))

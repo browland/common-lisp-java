@@ -52,5 +52,6 @@ public class FunctionDefinitions {
         env.setFunction(Symbols.internSymbol("%char-at"), new FunctionValue(new CharAt()));
         env.setFunction(Symbols.internSymbol("%str-len"), new FunctionValue(new StrLen()));
         env.setFunction(Symbols.internSymbol("not"), new FunctionValue(new Not()));
+        env.setFunction(Symbols.internSymbol("nth"), new FunctionValue(new Nth()));
     }
 }
