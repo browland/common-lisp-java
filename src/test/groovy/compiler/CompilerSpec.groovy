@@ -37,6 +37,7 @@ class CompilerSpec extends Specification {
         "(defvar two (+ 1 1)) (if t two (+ 1 2))"            || "2"
         "(defvar *x* 2) (if nil nil *x*)"                    || "2"
         "(defvar *x* 1) (setq *x* 2) *x*"                    || "2"
+        "(defvar hello-world 1) hello-world"                 || "1"
     }
 
     def "symbol tests"() {
@@ -50,6 +51,7 @@ class CompilerSpec extends Specification {
         program                                              || expectedResult
         "nil"                                                || "nil"
         "t"                                                  || "t"
+        "'hello-world"                                       || "hello-world"
     }
 
     def "let tests"() {
@@ -172,6 +174,8 @@ class CompilerSpec extends Specification {
         "(string= \"hello\" \"hello\")"                      || "t"
         "(string= \"hello\" \"hello1\")"                     || "nil"
         "(parse-integer \"2\")"                              || "2"
+        "(%char-at \"hello\" 1)"                             || "#\\e"
+        "(%str-len \"hello\")"                               || "5"
     }
 
     def "conditionals tests"() {

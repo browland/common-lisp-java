@@ -18,7 +18,7 @@ public class SymbolMangling {
 
     public static boolean needsMangling(String symbol) {
         return symbol.contains(":") || symbol.contains("+") || symbol.contains(">") || symbol.contains("<") || symbol.contains("*")
-                || symbol.contains("-") || symbol.contains("=") || symbol.contains("/");
+                || symbol.contains("-") || symbol.contains("=") || symbol.contains("/") || symbol.contains("%");
     }
 
 //    public static String unmangle(String mangledSymbol) {
@@ -32,6 +32,6 @@ public class SymbolMangling {
 
     // Stub for finding hashed value of a symbol requiring mangling
     public static void main(String[] args) {
-        System.out.println(mangle("<"));
+        System.out.println(mangle("%str-len"));
     }
 }

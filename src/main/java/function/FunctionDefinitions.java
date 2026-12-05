@@ -50,5 +50,7 @@ public class FunctionDefinitions {
         env.setFunction(Symbols.internSymbol("gensym"), new FunctionValue(new Gensym()));
         env.setFunction(Symbols.internSymbol("mod"), new FunctionValue(new Mod()));
         env.setFunction(Symbols.internSymbol("parse-integer"), new FunctionValue(new ParseInteger()));
+        env.setFunction(Symbols.internSymbol("%char-at"), new FunctionValue(new CharAt()));
+        env.setFunction(Symbols.internSymbol("%str-len"), new FunctionValue(new StrLen()));
     }
 }

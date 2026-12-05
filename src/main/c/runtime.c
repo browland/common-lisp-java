@@ -62,6 +62,8 @@ uintptr_t funcall(uintptr_t* args, long numArgs);
 uintptr_t subseq(uintptr_t* args, long numArgs);
 uintptr_t stringequal(uintptr_t taggedStr1, uintptr_t taggedStr2);
 uintptr_t parseInteger(uintptr_t taggedStr);
+uintptr_t charAt(uintptr_t taggedStr, uintptr_t taggedIndex);
+uintptr_t strLen(uintptr_t taggedStr);
 
 // Function objects
 struct Function add_fxn = {
@@ -189,6 +191,16 @@ struct Function parseInteger_fxn = {
     (uintptr_t)&parseInteger
 };
 
+struct Function charAt_fxn = {
+    "%char-at",
+    (uintptr_t)&charAt
+};
+
+struct Function strLen_fxn = {
+    "%str-len",
+    (uintptr_t)&strLen
+};
+
 // Populate symbol table with symbol values
 struct SymbolEntry t_sym = {"t", (uintptr_t)&t_sym, (uintptr_t)NULL};
 struct SymbolEntry nil_sym = {"nil", (uintptr_t)&nil_sym, (uintptr_t)NULL};
@@ -220,6 +232,8 @@ struct SymbolEntry funcall_sym = {"funcall", (uintptr_t)NULL, (uintptr_t)&funcal
 struct SymbolEntry subseq_sym = {"subseq", (uintptr_t)NULL, (uintptr_t)&subseq_fxn + TYPE_TAG_FUNCTION};
 struct SymbolEntry CL_737472696E673D_sym = {"string=", (uintptr_t)NULL, (uintptr_t)&stringequal_fxn + TYPE_TAG_FUNCTION};
 struct SymbolEntry CL_70617273652D696E7465676572_sym = {"parse-integer", (uintptr_t)NULL, (uintptr_t)&parseInteger_fxn + TYPE_TAG_FUNCTION};
+struct SymbolEntry CL_25636861722D6174_sym = {"%char-at", (uintptr_t)NULL, (uintptr_t)&charAt_fxn + TYPE_TAG_FUNCTION};
+struct SymbolEntry CL_257374722D6C656E_sym = {"%str-len", (uintptr_t)NULL, (uintptr_t)&strLen_fxn + TYPE_TAG_FUNCTION};
 
 void tag_symbol_val(struct SymbolEntry *symbolEntry) {
     // Check for alignment issues before tagging our static values
@@ -489,6 +503,11 @@ double tagged_ptr_to_double(uintptr_t val) {
     struct Object *obj = (struct Object*)objPtr;
     double *doublePtr = (double*)obj->rawPtr;
     return *doublePtr;
+}
+
+char *tagged_ptr_to_string(uintptr_t taggedStringPtr) {
+    typecheck_string(taggedStringPtr);
+    return (char*)(taggedStringPtr & 0xFFFFFFFFFFFFFFF8);
 }
 
 double determineObjectType(uintptr_t val) {
@@ -1380,11 +1399,8 @@ uintptr_t subseq(uintptr_t *args, long numArgs) {
 }
 
 uintptr_t stringequal(uintptr_t taggedStr1, uintptr_t taggedStr2) {
-    typecheck_string(taggedStr1);
-    char *rawInputStr1 = (char*)(taggedStr1 & 0xFFFFFFFFFFFFFFF8);
-
-    typecheck_string(taggedStr2);
-    char *rawInputStr2 = (char*)(taggedStr2 & 0xFFFFFFFFFFFFFFF8);
+    char *rawInputStr1 = tagged_ptr_to_string(taggedStr1);
+    char *rawInputStr2 = tagged_ptr_to_string(taggedStr2);
 
     if (strcmp(rawInputStr1, rawInputStr2) == 0) {
         return t_sym.variableSlot;
@@ -1473,4 +1489,28 @@ uintptr_t mk_char(char charValue) {
     uintptr_t objVal = (uintptr_t)objPtr;
     objVal = objVal | TYPE_TAG_OBJ;
     return objVal;
+}
+
+uintptr_t charAt(uintptr_t taggedStringPtr, uintptr_t taggedIndex) {
+    char *str = tagged_ptr_to_string(taggedStringPtr);
+    long index = tagged_ptr_to_long(taggedIndex);
+
+    if (index > strlen(str)-1) {
+        printf("strlen: index too high, index: %ld, for string: %s\n", index, str);
+        exit(-1);
+    }
+
+    if (index < 0) {
+        printf("strlen: index negative, index: %ld, for string: %s\n", index, str);
+        exit(-1);
+    }
+
+    char c = str[index];
+    return mk_char(c);
+}
+
+uintptr_t strLen(uintptr_t taggedStringPtr) {
+    char *str = tagged_ptr_to_string(taggedStringPtr);
+    size_t len = strlen(str);
+    return mk_long(len);
 }

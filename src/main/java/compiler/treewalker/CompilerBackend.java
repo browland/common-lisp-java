@@ -102,6 +102,8 @@ public class CompilerBackend {
         functionsMap.put("subseq", new Function("subseq", true));
         functionsMap.put("string=", new Function("string=", false));
         functionsMap.put("parse-integer", new Function("parse-integer", false));
+        functionsMap.put("%char-at", new Function("%char-at", false));
+        functionsMap.put("%str-len", new Function("%str-len", false));
 
         specialForms.put("if", new IfSpecialForm());
         specialForms.put("defun", new DefunSpecialForm());
