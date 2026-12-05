@@ -104,6 +104,7 @@ public class CompilerBackend {
         functionsMap.put("parse-integer", new Function("parse-integer", false));
         functionsMap.put("%char-at", new Function("%char-at", false));
         functionsMap.put("%str-len", new Function("%str-len", false));
+        functionsMap.put("not", new Function("not", false));
 
         specialForms.put("if", new IfSpecialForm());
         specialForms.put("defun", new DefunSpecialForm());

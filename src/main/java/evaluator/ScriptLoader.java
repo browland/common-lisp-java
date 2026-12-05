@@ -58,9 +58,14 @@ public class ScriptLoader {
     }
 
     private static String getLispLibDir() {
+        String libDirProp = System.getProperty(LISP_LIB_DIR);
+        if (libDirProp != null) {
+            return libDirProp;
+        }
+
         String libDirEnvVar = System.getenv(LISP_LIB_DIR);
         if(libDirEnvVar == null) {
-            throw new RuntimeException("Please set environment variable LISP_LIB_DIR");
+            throw new RuntimeException("Please set environment variable or system property LISP_LIB_DIR");
         }
         return libDirEnvVar;
     }

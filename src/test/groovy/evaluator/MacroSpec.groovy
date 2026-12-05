@@ -126,6 +126,8 @@ class MacroSpec extends Specification {
         def interpreter = new Interpreter(env)
 
         def setupProgram = """
+            (defmacro and (cond1 cond2)
+              `(if (eq nil ,cond1) nil ,cond2))
             (defmacro is-list-call (x)
                 (if (and (consp x)
                     (eq (car x) 'list))
@@ -149,6 +151,8 @@ class MacroSpec extends Specification {
         def interpreter = new Interpreter(env)
 
         def setupProgram = """
+            (defmacro and (cond1 cond2)
+              `(if (eq nil ,cond1) nil ,cond2))
             (defmacro is-list-call (x)
                 (if (and (consp x)
                     (eq (car x) 'list))

@@ -3,6 +3,7 @@ package compiler
 import spock.lang.Specification
 
 import java.nio.file.Files
+import java.nio.file.Path
 
 class CompilerSpec extends Specification {
 
@@ -176,6 +177,7 @@ class CompilerSpec extends Specification {
         "(parse-integer \"2\")"                              || "2"
         "(%char-at \"hello\" 1)"                             || "#\\e"
         "(%str-len \"hello\")"                               || "5"
+        "(defvar *str* \"hello\") *str*"                     || "\"hello\""
     }
 
     def "conditionals tests"() {
@@ -194,6 +196,52 @@ class CompilerSpec extends Specification {
         "(if 1 'true)"                                       || "true"
         "(if nil 'neverseethis)"                             || "nil"
         "(if '(1) 'true 'false)"                             || "true"
+        "(not t)"                                            || "nil"
+        "(not nil)"                                          || "t"
+    }
+
+    def "and macro tests"() {
+        when:
+        compile(program, true)
+
+        then:
+        run() ==  expectedResult
+
+        where:
+        program                        || expectedResult
+        "(and '(t t))"                 || "t"
+        "(and '(nil nil))"             || "nil"
+        "(and '(t nil))"               || "nil"
+        "(and '(nil t))"               || "nil"
+        "(and '(nil nil nil))"         || "nil"
+        "(and '(t nil nil))"           || "nil"
+        "(and '(nil t nil))"           || "nil"
+        "(and '(nil nil t))"           || "nil"
+        "(and '(t t nil))"             || "nil"
+        "(and '(nil t t))"             || "nil"
+        "(and '(t t t))"               || "t"
+    }
+
+    def "or macro tests"() {
+        when:
+        compile(program, true)
+
+        then:
+        run() ==  expectedResult
+
+        where:
+        program                       || expectedResult
+        "(or '(t t))"                 || "t"
+        "(or '(nil nil))"             || "nil"
+        "(or '(t nil))"               || "t"
+        "(or '(nil t))"               || "t"
+        "(or '(nil nil nil))"         || "nil"
+        "(or '(t nil nil))"           || "t"
+        "(or '(nil t nil))"           || "t"
+        "(or '(nil nil t))"           || "t"
+        "(or '(t t nil))"             || "t"
+        "(or '(nil t t))"             || "t"
+        "(or '(t t t))"               || "t"
     }
 
     def "cons and list tests"() {
@@ -591,8 +639,16 @@ class CompilerSpec extends Specification {
         "#\\a"                           || "#\\a"
     }
 
-    def compile(String program) {
-        Compiler compiler = new Compiler(false)
+    def compile(String program, boolean loadScripts) {
+        // Infer scripts dir from cwd
+        Path scriptsPath = Path.of("lisp-sources", "lib")
+        if (! Files.exists(scriptsPath)) {
+            throw new RuntimeException("Could not find scripts dir (tried " + scriptsPath + ")")
+        }
+
+        System.setProperty("LISP_LIB_DIR", scriptsPath.toAbsolutePath().toString())
+
+        Compiler compiler = new Compiler(loadScripts)
         compiler.compile(program)
 
         // Assemble
@@ -617,6 +673,11 @@ class CompilerSpec extends Specification {
         else {
             System.out.println("assemble step successful")
         }
+
+    }
+
+    def compile(String program) {
+        compile(program, false)
     }
 
     def run() {

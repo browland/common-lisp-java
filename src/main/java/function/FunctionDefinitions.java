@@ -13,7 +13,6 @@ public class FunctionDefinitions {
         env.setFunction(Symbols.internSymbol("subtract"), new FunctionValue(new Subtract()));
         env.setFunction(Symbols.internSymbol("-"), new FunctionValue(new Subtract()));
         env.setFunction(Symbols.internSymbol("/"), new FunctionValue(new Divide()));
-        env.setFunction(Symbols.internSymbol("and"), new FunctionValue(new And()));
         env.setFunction(Symbols.internSymbol("eq"), new FunctionValue(new Eq()));
         env.setFunction(Symbols.internSymbol("*"), new FunctionValue(new Multiply()));
         env.setFunction(Symbols.internSymbol("format"), new FunctionValue(new Format()));
@@ -52,5 +51,6 @@ public class FunctionDefinitions {
         env.setFunction(Symbols.internSymbol("parse-integer"), new FunctionValue(new ParseInteger()));
         env.setFunction(Symbols.internSymbol("%char-at"), new FunctionValue(new CharAt()));
         env.setFunction(Symbols.internSymbol("%str-len"), new FunctionValue(new StrLen()));
+        env.setFunction(Symbols.internSymbol("not"), new FunctionValue(new Not()));
     }
 }

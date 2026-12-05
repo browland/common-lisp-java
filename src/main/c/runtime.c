@@ -64,6 +64,7 @@ uintptr_t stringequal(uintptr_t taggedStr1, uintptr_t taggedStr2);
 uintptr_t parseInteger(uintptr_t taggedStr);
 uintptr_t charAt(uintptr_t taggedStr, uintptr_t taggedIndex);
 uintptr_t strLen(uintptr_t taggedStr);
+uintptr_t not(uintptr_t taggedSymbol);
 
 // Function objects
 struct Function add_fxn = {
@@ -201,6 +202,11 @@ struct Function strLen_fxn = {
     (uintptr_t)&strLen
 };
 
+struct Function not_fxn = {
+    "not",
+    (uintptr_t)&not
+};
+
 // Populate symbol table with symbol values
 struct SymbolEntry t_sym = {"t", (uintptr_t)&t_sym, (uintptr_t)NULL};
 struct SymbolEntry nil_sym = {"nil", (uintptr_t)&nil_sym, (uintptr_t)NULL};
@@ -234,6 +240,7 @@ struct SymbolEntry CL_737472696E673D_sym = {"string=", (uintptr_t)NULL, (uintptr
 struct SymbolEntry CL_70617273652D696E7465676572_sym = {"parse-integer", (uintptr_t)NULL, (uintptr_t)&parseInteger_fxn + TYPE_TAG_FUNCTION};
 struct SymbolEntry CL_25636861722D6174_sym = {"%char-at", (uintptr_t)NULL, (uintptr_t)&charAt_fxn + TYPE_TAG_FUNCTION};
 struct SymbolEntry CL_257374722D6C656E_sym = {"%str-len", (uintptr_t)NULL, (uintptr_t)&strLen_fxn + TYPE_TAG_FUNCTION};
+struct SymbolEntry not_sym = {"not", (uintptr_t)NULL, (uintptr_t)&not_fxn + TYPE_TAG_FUNCTION};
 
 void tag_symbol_val(struct SymbolEntry *symbolEntry) {
     // Check for alignment issues before tagging our static values
@@ -880,9 +887,13 @@ uintptr_t eq(uintptr_t val1, uintptr_t val2) {
     }
 }
 
-void inc_global(uintptr_t symbolEntry, uintptr_t delta, bool deltaIsBoxed) {
-    typecheck_symbol(symbolEntry);
-    struct SymbolEntry *symEntry = (struct SymbolEntry*)(symbolEntry & 0xFFFFFFFFFFFFFFF8);
+struct SymbolEntry *taggedPtrToSymEntry(uintptr_t taggedSymbol) {
+    typecheck_symbol(taggedSymbol);
+    return (struct SymbolEntry*)(taggedSymbol & 0xFFFFFFFFFFFFFFF8);
+}
+
+void inc_global(uintptr_t taggedSymbolEntry, uintptr_t delta, bool deltaIsBoxed) {
+    struct SymbolEntry *symEntry = taggedPtrToSymEntry(taggedSymbolEntry);
     uintptr_t currentVal = symEntry->variableSlot;
 
     long newLong;
@@ -1513,4 +1524,14 @@ uintptr_t strLen(uintptr_t taggedStringPtr) {
     char *str = tagged_ptr_to_string(taggedStringPtr);
     size_t len = strlen(str);
     return mk_long(len);
+}
+
+uintptr_t not(uintptr_t taggedSymPtr) {
+    struct SymbolEntry *symEntry = taggedPtrToSymEntry(taggedSymPtr);
+    if (symEntry == &t_sym) {
+        return nil_sym.variableSlot;
+    }
+    else {
+        return t_sym.variableSlot;
+    }
 }

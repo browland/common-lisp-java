@@ -9,7 +9,6 @@
             (funcall ,func curr))
         (setq curr (car rest))
         (setq rest (cdr rest))
-        ;(funcall ,func curr)  ; only works on side effects
         (go start)))))
 
 (defmacro push (item place)
@@ -69,7 +68,8 @@
                 (if ,end-test-form (return-from my-loop ,result-form))
 
                 ;;; execute body forms (first iteration)
-                ,@body-forms
+                (if (not (eq ,@body-forms nil))
+                  ,@body-forms)
 
                 ;;; start loop tag
                 start
@@ -91,28 +91,6 @@
 
                 ;;; jump to start tag for next loop
                 (go start))))))
-
-;; Can do incremental testing in the repl, e.g:
-;; (and (load "lib/3-lists.lisp") (test1))
-
-(defun test1 ()
-  (do ((i 0 (1+ i)) 
-       (cur 0 (1+ cur))) 
-    ((eq i 10) 'done) 
-    (format t "in body")))
-
-(defun test2 () 
-  (do ((temp-one 1 (1+ temp-one))
-       (temp-two 0 (1- temp-two)))
-    ((> (- temp-one temp-two) 5) temp-one)))
-
-
-(defun test3 () 
-  (do ((temp-one 1 (1+ temp-one))
-       (temp-two 0 (1+ temp-one)))     
-    ((= 3 temp-two) temp-one) 
-    (format t "In loop body: ~S ~S" temp-one temp-two)))
-
 
 (defmacro do* (var-decls end-test-and-result &rest body-forms)
   (let ((var-decls-only (mapcar #'(lambda (v) `(,(car v) ,(cadr v))) var-decls))
@@ -142,13 +120,3 @@
 
                 ;;; jump to start tag for next loop
                 (go start))))))
-
-(defun test4 ()
-  (do* ((temp-one 1 (1+ temp-one))
-        (temp-two 0 (1+ temp-one)))
-    ((= 3 temp-two) temp-one)))
-
-(macroexpand-1 '(do* ((temp-one 1 (1+ temp-one))
-                      (temp-two 0 (1+ temp-one)))
-                  ((= 3 temp-two) temp-one)))
-
