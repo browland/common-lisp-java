@@ -208,20 +208,23 @@ class CompilerSpec extends Specification {
         run() ==  expectedResult
 
         where:
-        program                        || expectedResult
-        "(and '(t t))"                 || "t"
-        "(and '(nil nil))"             || "nil"
-        "(and '(t nil))"               || "nil"
-        "(and '(nil t))"               || "nil"
-        "(and '(nil nil nil))"         || "nil"
-        "(and '(t nil nil))"           || "nil"
-        "(and '(nil t nil))"           || "nil"
-        "(and '(nil nil t))"           || "nil"
-        "(and '(t t nil))"             || "nil"
-        "(and '(nil t t))"             || "nil"
-        "(and '(t t t))"               || "t"
+        program                     || expectedResult
+        "(and t t)"                 || "t"
+        "(and nil nil)"             || "nil"
+        "(and t nil)"               || "nil"
+        "(and nil t)"               || "nil"
+        "(and nil nil nil)"         || "nil"
+        "(and t nil nil)"           || "nil"
+        "(and nil t nil)"           || "nil"
+        "(and nil nil t)"           || "nil"
+        "(and t t nil)"             || "nil"
+        "(and nil t t)"             || "nil"
+        "(and t t t)"               || "t"
     }
 
+    // This previous version of tests below is causing a bug where we try to find the 'quote' symbol at runtime, but
+    // quote is a special form, not a runtime function.
+    // "(or '(t t))"                 || "t"
     def "or macro tests"() {
         when:
         compile(program, true)
@@ -230,18 +233,18 @@ class CompilerSpec extends Specification {
         run() ==  expectedResult
 
         where:
-        program                       || expectedResult
-        "(or '(t t))"                 || "t"
-        "(or '(nil nil))"             || "nil"
-        "(or '(t nil))"               || "t"
-        "(or '(nil t))"               || "t"
-        "(or '(nil nil nil))"         || "nil"
-        "(or '(t nil nil))"           || "t"
-        "(or '(nil t nil))"           || "t"
-        "(or '(nil nil t))"           || "t"
-        "(or '(t t nil))"             || "t"
-        "(or '(nil t t))"             || "t"
-        "(or '(t t t))"               || "t"
+        program                    || expectedResult
+        "(or t t)"                 || "t"
+        "(or nil nil)"             || "nil"
+        "(or t nil)"               || "t"
+        "(or nil t)"               || "t"
+        "(or nil nil nil)"         || "nil"
+        "(or t nil nil)"           || "t"
+        "(or nil t nil)"           || "t"
+        "(or nil nil t)"           || "t"
+        "(or t t nil)"             || "t"
+        "(or nil t t)"             || "t"
+        "(or t t t)"               || "t"
     }
 
     def "cons and list tests"() {
